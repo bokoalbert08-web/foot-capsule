@@ -1,0 +1,59 @@
+#include "Monde.h"
+
+using namespace foot;
+
+static int echecs = 0;
+
+static void Verifier(bool ok) {
+    if (!ok) ++echecs;
+}
+
+// Scénario écrit d'avance : 2 capsules et un ballon, une pichenette par capsule, 10 pas.
+static void Preparer(Monde& m) {
+    m.AjouterCapsule(1, 0, 100, 250);
+    m.AjouterCapsule(2, 1, 700, 250);
+    m.PlacerBallon(3, 400, 250);
+    m.AjouterBut(4, 0, 0, 250);
+    m.AjouterBut(5, 1, 800, 250);
+    m.Pichenette(0, 600, 0);
+    m.Pichenette(1, 1500, 300);
+}
+
+int TestMonde() {
+    echecs = 0;
+
+    Monde a;
+    Preparer(a);
+    Verifier(a.nbCapsules == 2);
+    Verifier(a.nbButs == 2);
+    Verifier(a.etape == 0);
+
+    for (int i = 0; i < 10; ++i) a.Pas();
+    Verifier(a.etape == 10);
+
+    // Valeurs attendues calculées à l'avance avec la même arithmétique entière.
+    Verifier(a.capsules[0].pos.x.raw == 12546177);
+    Verifier(a.capsules[0].pos.y.raw == 16384000);
+    Verifier(a.capsules[1].pos.x.raw == 45316168);
+    Verifier(a.capsules[1].vit.x.raw == -80318019);   // le rebond a inversé la vitesse
+    Verifier(a.capsules[1].vit.x.raw < 0);
+    Verifier(a.ballon.pos.x.raw == 400 * 65536);      // le ballon n'a pas bougé
+
+    // Rejouer la même partie avec les mêmes entrées donne exactement la même empreinte.
+    Monde b;
+    Preparer(b);
+    for (int i = 0; i < 10; ++i) b.Pas();
+    Verifier(a.Empreinte() == b.Empreinte());
+
+    // Une pichenette différente donne une empreinte différente.
+    Monde c;
+    Preparer(c);
+    c.Pichenette(0, 601, 0);
+    for (int i = 0; i < 10; ++i) c.Pas();
+    Verifier(a.Empreinte() != c.Empreinte());
+
+    // Empreinte de référence, commitée : elle doit être la même sur toutes les machines.
+    Verifier(a.Empreinte() == 10156696426444525261ULL);
+
+    return echecs;
+}

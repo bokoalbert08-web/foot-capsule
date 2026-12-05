@@ -8,7 +8,9 @@ static void Verifier(bool ok) {
     if (!ok) ++echecs;
 }
 
-int main() {
+int TestFixe() {
+    echecs = 0;
+
     const Fixe a = Fixe::DepuisEntier(3);
     const Fixe b = Fixe::DepuisEntier(4);
     const Fixe demi = Fixe::DepuisBrut(32768);

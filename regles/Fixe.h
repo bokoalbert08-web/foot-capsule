@@ -29,6 +29,7 @@ namespace foot {
 
         Fixe operator+(Fixe b) const { return DepuisBrut(raw + b.raw); }
         Fixe operator-(Fixe b) const { return DepuisBrut(raw - b.raw); }
+        Fixe operator-() const { return DepuisBrut(-raw); }
 
         // Le produit est calculé sur 64 bits pour ne pas dépasser.
         Fixe operator*(Fixe b) const {
@@ -45,6 +46,7 @@ namespace foot {
 
         bool operator==(Fixe b) const { return raw == b.raw; }
         bool operator<(Fixe b) const { return raw < b.raw; }
+        bool operator>(Fixe b) const { return raw > b.raw; }
     };
 
 }

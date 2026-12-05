@@ -1,0 +1,38 @@
+# Crédits
+
+Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
+
+## Moteur et outils
+
+- Kit Canvas du moteur Nkentseu, construit le 2026-10-13 07:59 avec
+  Jenga 2.8.18, fourni dans le cadre du cours. Les en-têtes indiquent comme
+  auteur TEUGUIA TADJUIDJE Rodolf / Rihen, licence « Proprietary - All Rights
+  Reserved ». Il est utilisé tel quel et n'est pas recopié dans le dépôt.
+- Jenga : système de construction utilisé dans le cours.
+- Les fichiers .jenga du dépôt (foot-capsule.jenga, essai/Essai.jenga,
+  tests/TestRegles.jenga) sont écrits à partir des modèles du cours
+  (Games.jenga et Snake.jenga).
+
+## Aide d'un outil : Claude (Anthropic)
+
+Je suis débutant en programmation. Pour ce projet, j'utilise Claude, un
+assistant d'intelligence artificielle d'Anthropic, qui me guide pas à pas dans
+l'exécution de mes tâches : il m'explique quoi faire et pourquoi, me propose
+des commandes, des brouillons de documents et du code, et relit ce que je lui
+montre. Je lance moi-même les commandes, je compile, je teste, je corrige et
+j'adapte ce qui doit l'être, puis je décide de ce qui entre dans le dépôt.
+
+Fichiers rédigés à partir de propositions de Claude, puis relus et ajustés par
+Albert :
+
+- regles/Fixe.h, regles/Monde.h
+- tests/test_fixe.cpp, tests/test_monde.cpp, tests/main.cpp,
+  tests/lancer_tests.sh
+
+
+Les prochains fichiers écrits avec cette aide seront ajoutés à cette liste au
+fur et à mesure.
+
+## Images, sons, police
+
+Aucun pour l'instant.

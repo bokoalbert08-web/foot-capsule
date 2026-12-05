@@ -14,3 +14,6 @@ with workspace("FootCapsule"):
 
     with include("essai/Essai.jenga"):
         pass
+
+    with include("tests/TestRegles.jenga"):
+        pass

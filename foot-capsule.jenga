@@ -17,3 +17,6 @@ with workspace("FootCapsule"):
 
     with include("tests/TestRegles.jenga"):
         pass
+
+    with include("ecran/Jeu.jenga"):
+        pass

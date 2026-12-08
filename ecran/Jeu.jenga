@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+# Jeu : l'application Foot Mboa (fenetre), modele : Snake.jenga du cours.
+
+from Jenga import *
+
+with project("Jeu"):
+    windowedapp()
+    language("C++")
+    cppdialect("C++17")
+
+    files(["**.cpp"])
+    includedirs(["%{wks.location}/regles"])
+
+    usecanvas()

@@ -31,3 +31,9 @@ Debug et en Release sur la machine d'Albert.
 
 À mesurer quand la fenêtre affichera le jeu : temps d'image moyen et pire cas,
 sur la machine de chaque membre.
+
+## Construction de la fenêtre (semaine 2)
+
+| Mesure | Valeur | Méthode | Date |
+|---|---|---|---|
+| Construction du projet Jeu, première fois (Debug, Jenga 2.11.0) | 17,07 s | durée affichée par jenga build | 8 décembre 2026 |

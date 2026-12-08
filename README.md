@@ -35,3 +35,17 @@ Kit Canvas construit le 2026-10-13 07:59, avec Jenga 2.8.18. Les essais ont
 ## Vidéo
 
 Lien à ajouter en S6.
+
+## Construire et lancer la fenêtre
+
+Le kit Canvas a été construit avec la bibliothèque C++ libc++ (clang) : il ne se
+lie qu'avec le Jenga de NKCode (version 2.11.0 ou plus récente), qui choisit la
+chaîne clang-mingw. Le Jenga 2.8.1 de ~/Jenga choisit un autre compilateur
+(MSYS2, libstdc++) et la liaison échoue.
+
+    C:\Users\O\AppData\Local\Programs\NKCode\tools\jenga.cmd build --config Debug --target Jeu
+    C:\Users\O\AppData\Local\Programs\NKCode\tools\jenga.cmd run Jeu
+
+Le chemin de NKCode peut changer d'une machine à l'autre. Les tests de regles/
+(./tests/lancer_tests.sh) n'ont pas besoin du kit compilé et marchent avec les
+deux versions de Jenga.

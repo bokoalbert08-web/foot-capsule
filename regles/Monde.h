@@ -59,6 +59,19 @@ namespace foot {
         // Frottement : la vitesse est multipliée par 0,98 à chaque pas.
         static Fixe Frottement() { return Fixe::DepuisBrut(64225); }
 
+        // Vitesse en dessous de laquelle un objet est considéré à l'arrêt : 2 unités par seconde.
+        static Fixe SeuilArret() { return Fixe::DepuisEntier(2); }
+
+        static Fixe AbsFixe(Fixe f) { return f.raw < 0 ? -f : f; }
+
+        // Vrai quand plus rien ne bouge : c'est le moment où le tour peut passer à l'autre joueur.
+        bool TousArretes() const {
+            for (int32 i = 0; i < nbCapsules; ++i) {
+                if (capsules[i].vit.x.raw != 0 || capsules[i].vit.y.raw != 0) return false;
+            }
+            return ballon.vit.x.raw == 0 && ballon.vit.y.raw == 0;
+        }
+
         void AjouterCapsule(int32 id, int32 equipe, int32 x, int32 y) {
             if (nbCapsules >= MAX_CAPSULES) return;
             Capsule& c = capsules[nbCapsules++];
@@ -103,6 +116,11 @@ namespace foot {
 
             o.vit.x = o.vit.x * Frottement();
             o.vit.y = o.vit.y * Frottement();
+
+            // Sous le seuil, l'objet s'arrête vraiment : sans cela, la vitesse
+            // met plus de dix secondes à tomber à zéro.
+            if (AbsFixe(o.vit.x) < SeuilArret()) o.vit.x = Fixe::DepuisEntier(0);
+            if (AbsFixe(o.vit.y) < SeuilArret()) o.vit.y = Fixe::DepuisEntier(0);
         }
 
         // Un pas de simulation. L'ordre est toujours le même : capsules, puis ballon.

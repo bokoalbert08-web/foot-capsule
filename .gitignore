@@ -2,3 +2,4 @@ Build/
 .jenga-typings/
 pyrightconfig.json
 logs/
+.jenga/

@@ -52,6 +52,26 @@ int TestMonde() {
     for (int i = 0; i < 10; ++i) c.Pas();
     Verifier(a.Empreinte() != c.Empreinte());
 
+    // Un monde au repos : tout est arrêté. Juste après une pichenette, non.
+    Monde d;
+    Preparer(d);
+    d.Pichenette(0, 0, 0);
+    d.Pichenette(1, 0, 0);
+    Verifier(d.TousArretes());
+    Verifier(!a.TousArretes());
+
+    // Une petite pichenette (30 unités par seconde) finit par s'arrêter vraiment.
+    Monde f;
+    f.AjouterCapsule(1, 0, 100, 250);
+    f.PlacerBallon(2, 400, 250);
+    f.Pichenette(0, 30, 0);
+    Verifier(!f.TousArretes());
+    int pas = 0;
+    while (!f.TousArretes() && pas < 1000) { f.Pas(); ++pas; }
+    Verifier(f.TousArretes());
+    Verifier(pas > 50 && pas < 400);
+    Verifier(f.capsules[0].pos.x.raw > 100 * 65536);   // elle a avancé avant de s'arrêter
+
     // Empreinte de référence, commitée : elle doit être la même sur toutes les machines.
     Verifier(a.Empreinte() == 10156696426444525261ULL);
 

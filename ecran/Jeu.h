@@ -1,9 +1,10 @@
 #pragma once
 
-// La classe de l'application : elle tient le Monde et le dessine.
+// La classe de l'application : elle tient le Monde, le dessine et lit la souris.
 // Elle appelle regles/, jamais l'inverse.
 
 #include "NKCanvas/App/NkCanvasGuiApp.h"
+#include "NKEvent/NkPointerEvent.h"
 #include "Monde.h"
 
 namespace foot {
@@ -13,10 +14,31 @@ namespace foot {
         Jeu();
 
     protected:
+        void OnTick(nkentseu::float32 deltaTime) override;
         void OnDraw(nkentseu::nkgui::NkGuiDrawList &dl) override;
+        bool OnPointer(const nkentseu::NkPointer &p) override;
 
     private:
+        // Transforme la visée en pichenette entière. Faux si le geste est trop court.
+        bool CalculerTir(int32 &vx, int32 &vy) const;
+
         Monde mMonde;
+
+        // Mise à l'échelle du terrain, recalculée à chaque dessin (monde -> pixels).
+        float32 mEch = 0.0f;
+        float32 mOx = 0.0f;
+        float32 mOy = 0.0f;
+
+        // Le tour : l'équipe qui joue, et la partie en cours de mouvement ou non.
+        int32 mTrait = 0;
+        bool mEnMouvement = false;
+        float32 mAccu = 0.0f;   // temps réel accumulé, pour avancer à pas fixe
+
+        // La visée en cours : capsule choisie et position du pointeur (unités du monde).
+        bool mVise = false;
+        int32 mSel = -1;
+        float32 mCibleX = 0.0f;
+        float32 mCibleY = 0.0f;
     };
 
 }

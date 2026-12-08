@@ -44,3 +44,6 @@ Aucun pour l'instant.
 - La structure d'un jeu (nkmain, NkCanvasGuiApp, OnDraw, la séparation entre
   logique et écran) a été apprise en lisant l'exemple NkDames du moteur
   (auteur : Rihen) et l'exercice Snake du cours. Leur code n'est pas recopié.
+
+- ecran/Jeu.cpp et Jeu.h (visée à la souris, boucle à pas fixe, passage du tour) :
+  écrits avec l'aide de Claude (Anthropic), puis essayés et ajustés par Albert.

@@ -31,4 +31,13 @@ namespace foot {
     constexpr nkentseu::float32 kDistancePenalty = 84.0f;
     constexpr nkentseu::float32 kRayonPoint = 4.0f;
 
+    // La visée à la souris (unités du monde).
+    const nkgui_couleur kSelection(255, 220, 80);
+    const nkgui_couleur kTraitTir(255, 255, 255, 190);
+    const nkgui_couleur kFleche(255, 230, 90);
+    constexpr nkentseu::float32 kRayonPrise = 30.0f;   // rayon où l'appui attrape une capsule
+    constexpr nkentseu::float32 kTirMin = 10.0f;       // en dessous, le geste est annulé
+    constexpr nkentseu::float32 kTirMax = 150.0f;      // le tir est plafonné à cette longueur
+    constexpr nkentseu::float32 kPuissance = 8.0f;     // vitesse (unités/s) par unité de longueur tirée
+
 }

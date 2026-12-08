@@ -8,6 +8,17 @@ namespace foot {
         float32 VersDecimal(Fixe f) {
             return static_cast<float32>(f.raw) / 65536.0f;
         }
+
+        // Racine carrée par la méthode de Newton (usage d'écran seulement).
+        float32 Racine(float32 x) {
+            if (x <= 0.0f) return 0.0f;
+            float32 r = (x > 1.0f) ? x * 0.5f : 1.0f;
+            for (int32 i = 0; i < 24; ++i) r = 0.5f * (r + x / r);
+            return r;
+        }
+
+        // Durée d'un pas de simulation : 1/60 s, comme Monde::Dt().
+        constexpr float32 kPasTemps = 1.0f / 60.0f;
     }
 
     Jeu::Jeu() {
@@ -28,6 +39,102 @@ namespace foot {
         mMonde.PlacerBallon(11, 400, 250);
     }
 
+    // --- Le temps : la logique avance à pas fixe, quel que soit le rythme de l'écran ---
+    void Jeu::OnTick(float32 deltaTime) {
+        if (!mEnMouvement) {
+            mAccu = 0.0f;
+            return;
+        }
+        mAccu += deltaTime;
+        if (mAccu > 0.25f) mAccu = 0.25f;   // après une pause, on ne rattrape pas tout d'un coup
+
+        while (mAccu >= kPasTemps) {
+            mMonde.Pas();
+            mAccu -= kPasTemps;
+            if (mMonde.TousArretes()) {
+                mEnMouvement = false;
+                mTrait = 1 - mTrait;   // le tour passe à l'adversaire
+                mAccu = 0.0f;
+                break;
+            }
+        }
+    }
+
+    // --- La visée : d'une position du pointeur à une pichenette entière ---
+    bool Jeu::CalculerTir(int32 &vx, int32 &vy) const {
+        if (mSel < 0 || mSel >= mMonde.nbCapsules) return false;
+        const Capsule &c = mMonde.capsules[mSel];
+
+        // On tire en arrière : la capsule part à l'opposé du pointeur.
+        float32 dx = VersDecimal(c.pos.x) - mCibleX;
+        float32 dy = VersDecimal(c.pos.y) - mCibleY;
+        const float32 d = Racine(dx * dx + dy * dy);
+        if (d < kTirMin) return false;
+
+        if (d > kTirMax) {
+            const float32 r = kTirMax / d;
+            dx *= r;
+            dy *= r;
+        }
+        // Dernière conversion décimal -> entier : à partir d'ici, tout est entier.
+        vx = static_cast<int32>(dx * kPuissance);
+        vy = static_cast<int32>(dy * kPuissance);
+        return true;
+    }
+
+    bool Jeu::OnPointer(const NkPointer &p) {
+        if (mEch <= 0.0f || mEnMouvement) return false;   // rien à viser avant le premier dessin ni pendant le mouvement
+
+        // Pixels de la fenêtre -> unités du monde.
+        const float32 wx = (p.x - mOx) / mEch;
+        const float32 wy = (p.y - mOy) / mEch;
+
+        switch (p.phase) {
+            case NkPointerPhase::NK_POINTER_DOWN: {
+                for (int32 i = 0; i < mMonde.nbCapsules; ++i) {
+                    const Capsule &c = mMonde.capsules[i];
+                    if (c.equipe != mTrait) continue;   // on ne joue que ses propres capsules
+                    const float32 dx = wx - VersDecimal(c.pos.x);
+                    const float32 dy = wy - VersDecimal(c.pos.y);
+                    if (dx * dx + dy * dy <= kRayonPrise * kRayonPrise) {
+                        mSel = i;
+                        mVise = true;
+                        mCibleX = wx;
+                        mCibleY = wy;
+                        return true;
+                    }
+                }
+                return false;
+            }
+            case NkPointerPhase::NK_POINTER_MOVE:
+                if (!mVise) return false;
+                mCibleX = wx;
+                mCibleY = wy;
+                return true;
+            case NkPointerPhase::NK_POINTER_UP: {
+                if (!mVise) return false;
+                mCibleX = wx;
+                mCibleY = wy;
+                int32 vx = 0;
+                int32 vy = 0;
+                if (CalculerTir(vx, vy)) {
+                    mMonde.Pichenette(mSel, vx, vy);   // la seule entrée du joueur
+                    mEnMouvement = true;
+                    mAccu = 0.0f;
+                }
+                mVise = false;
+                mSel = -1;
+                return true;
+            }
+            case NkPointerPhase::NK_POINTER_CANCEL:
+                mVise = false;
+                mSel = -1;
+                return true;
+            default:
+                return false;
+        }
+    }
+
     void Jeu::OnDraw(nkgui::NkGuiDrawList &dl) {
         const renderer::NkLayoutInfo &lay = Layout();
         const float32 W = static_cast<float32>(lay.width);
@@ -42,6 +149,11 @@ namespace foot {
         if (e2 < e) e = e2;
         const float32 ox = (W - lm * e) * 0.5f;
         const float32 oy = (H - hm * e) * 0.5f;
+
+        // On garde l'échelle : OnPointer en a besoin pour convertir les pixels en unités du monde.
+        mEch = e;
+        mOx = ox;
+        mOy = oy;
 
         dl.AddRectFilled(nkgui::NkRect{0.0f, 0.0f, W, H}, kFond);
 
@@ -80,6 +192,9 @@ namespace foot {
         dl.AddRectFilled(nkgui::NkRect{ox - 14.0f, yb, 14.0f, hb}, kBut);
         dl.AddRectFilled(nkgui::NkRect{ox + lm * e, yb, 14.0f, hb}, kBut);
 
+        // Le bandeau du tour : il prend la couleur de l'équipe qui joue.
+        dl.AddRectFilled(nkgui::NkRect{ox, oy - 22.0f, lm * e, 10.0f}, mTrait == 0 ? kEquipe0 : kEquipe1);
+
         // Les capsules : leur position vient du Monde.
         for (int32 i = 0; i < mMonde.nbCapsules; ++i) {
             const Capsule &c = mMonde.capsules[i];
@@ -93,6 +208,22 @@ namespace foot {
         const nkgui::NkVec2 cb(ox + VersDecimal(mMonde.ballon.pos.x) * e, oy + VersDecimal(mMonde.ballon.pos.y) * e);
         dl.AddCircleFilled(cb, kRayonBallon * e, kBallon);
         dl.AddCircle(cb, kRayonBallon * e, kContour, 2.0f);
+
+        // La visée : anneau sur la capsule choisie, trait vers le pointeur, flèche du tir.
+        if (mVise && mSel >= 0 && mSel < mMonde.nbCapsules) {
+            const Capsule &c = mMonde.capsules[mSel];
+            const nkgui::NkVec2 centre(ox + VersDecimal(c.pos.x) * e, oy + VersDecimal(c.pos.y) * e);
+            dl.AddCircle(centre, kRayonCapsule * e * 1.35f, kSelection, 3.0f);
+            dl.AddLine(centre, nkgui::NkVec2(ox + mCibleX * e, oy + mCibleY * e), kTraitTir, 2.0f);
+
+            int32 vx = 0;
+            int32 vy = 0;
+            if (CalculerTir(vx, vy)) {
+                const float32 fx = static_cast<float32>(vx) / kPuissance;
+                const float32 fy = static_cast<float32>(vy) / kPuissance;
+                dl.AddLine(centre, nkgui::NkVec2(centre.x + fx * e, centre.y + fy * e), kFleche, 4.0f);
+            }
+        }
     }
 
 }

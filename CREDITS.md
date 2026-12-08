@@ -36,3 +36,11 @@ fur et à mesure.
 ## Images, sons, police
 
 Aucun pour l'instant.
+
+## Ajouts de la semaine 2
+
+- ecran/ (Theme.h, Jeu.h, Jeu.cpp, main.cpp, Jeu.jenga) : écrits avec l'aide de
+  Claude (Anthropic), à partir des noms lus dans les en-têtes du kit.
+- La structure d'un jeu (nkmain, NkCanvasGuiApp, OnDraw, la séparation entre
+  logique et écran) a été apprise en lisant l'exemple NkDames du moteur
+  (auteur : Rihen) et l'exercice Snake du cours. Leur code n'est pas recopié.

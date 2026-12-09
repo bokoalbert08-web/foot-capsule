@@ -38,6 +38,6 @@ namespace foot {
     constexpr nkentseu::float32 kRayonPrise = 30.0f;   // rayon où l'appui attrape une capsule
     constexpr nkentseu::float32 kTirMin = 10.0f;       // en dessous, le geste est annulé
     constexpr nkentseu::float32 kTirMax = 150.0f;      // le tir est plafonné à cette longueur
-    constexpr nkentseu::float32 kPuissance = 8.0f;     // vitesse (unités/s) par unité de longueur tirée
+    constexpr nkentseu::float32 kPuissance = 5.0f;     // vitesse (unités/s) par unité de longueur tirée
 
 }

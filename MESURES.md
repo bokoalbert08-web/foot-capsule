@@ -37,3 +37,27 @@ sur la machine de chaque membre.
 | Mesure | Valeur | Méthode | Date |
 |---|---|---|---|
 | Construction du projet Jeu, première fois (Debug, Jenga 2.11.0) | 17,07 s | durée affichée par jenga build | 8 décembre 2026 |
+
+## Temps d'image (semaine 2)
+
+Méthode : le jeu cumule la durée entre deux images (deltaTime reçu par OnTick)
+pendant 5 secondes, après avoir ignoré les 60 premières images, puis écrit le
+nombre d'images, la moyenne et le pire cas dans le journal logs/app.log.
+Fenêtre de 960 x 640, DirectX 11, écran synchronisé à 60 Hz.
+Machine : Intel Core i3-1115G4, 7,7 Go de mémoire. Date : 9 décembre 2026.
+
+| Série | Situation | Fenêtres de 5 s | Moyenne (des 5 s) | Pire cas |
+|---|---|---|---|---|
+| Debug n°1 | <ce que j'ai fait> | 10 | 16 696 à 16 954 us (16 877 us en moyenne) | 18 259 us |
+| Debug n°2 | <ce que j'ai fait> | 7 | 18 238 à 30 596 us (27 538 us en moyenne) | 45 285 us |
+| Release n°1 | <ce que j'ai fait> | 10 | 16 607 à 16 796 us (16 735 us en moyenne) | 35 926 us (une image), sinon 20 717 us |
+| Release n°2 | <ce que j'ai fait> | 11 | 16 672 à 16 881 us (16 782 us en moyenne) | 29 629 us (une image), sinon 18 191 us |
+
+Lecture : en Release, le jeu reste à environ 60 images par seconde (16,7 ms).
+En Debug, la série n°2 tombe à environ 36 images par seconde (27,5 ms en
+moyenne, 30 ms dans les dernières fenêtres). Cause non établie : à étudier en
+semaine 3.
+
+Limites : cette mesure donne l'intervalle entre deux images, pas le temps de
+calcul et de dessin. La synchronisation verticale ramène la moyenne vers 16,7 ms
+tant que le jeu tient la cadence.

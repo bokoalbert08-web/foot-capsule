@@ -22,6 +22,9 @@ namespace foot {
         // Transforme la visée en pichenette entière. Faux si le geste est trop court.
         bool CalculerTir(int32 &vx, int32 &vy) const;
 
+        // Mesure du temps d'image (durée entre deux images), affichée dans la console.
+        void Mesurer(float32 deltaTime);
+
         Monde mMonde;
 
         // Mise à l'échelle du terrain, recalculée à chaque dessin (monde -> pixels).
@@ -39,6 +42,13 @@ namespace foot {
         int32 mSel = -1;
         float32 mCibleX = 0.0f;
         float32 mCibleY = 0.0f;
+
+        // Statistiques du temps d'image sur une fenêtre de 5 secondes.
+        int32 mMesIgnorees = 0;     // les premières images (démarrage) ne comptent pas
+        int32 mMesN = 0;
+        float32 mMesSomme = 0.0f;
+        float32 mMesPire = 0.0f;
+        float32 mMesFenetre = 0.0f;
     };
 
 }

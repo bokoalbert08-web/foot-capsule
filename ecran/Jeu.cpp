@@ -1,5 +1,6 @@
 #include "Jeu.h"
 #include "Theme.h"
+#include "NKLogger/NkLog.h"
 
 namespace foot {
 
@@ -39,8 +40,33 @@ namespace foot {
         mMonde.PlacerBallon(11, 400, 250);
     }
 
+    // --- La mesure : moyenne et pire cas du temps d'image, toutes les 5 secondes ---
+    void Jeu::Mesurer(float32 deltaTime) {
+        if (mMesIgnorees < 60) {   // on laisse passer le démarrage (chargement des polices)
+            ++mMesIgnorees;
+            return;
+        }
+        ++mMesN;
+        mMesSomme += deltaTime;
+        if (deltaTime > mMesPire) mMesPire = deltaTime;
+        mMesFenetre += deltaTime;
+
+        if (mMesFenetre >= 5.0f) {
+            // En microsecondes, en entiers : plus simple à lire et à reporter dans MESURES.md.
+            const int32 moyenneUs = static_cast<int32>(mMesSomme / static_cast<float32>(mMesN) * 1000000.0f);
+            const int32 pireUs = static_cast<int32>(mMesPire * 1000000.0f);
+            logger.Info("[mesure] {0} images en 5 s : moyenne {1} us, pire {2} us", mMesN, moyenneUs, pireUs);
+            mMesN = 0;
+            mMesSomme = 0.0f;
+            mMesPire = 0.0f;
+            mMesFenetre = 0.0f;
+        }
+    }
+
     // --- Le temps : la logique avance à pas fixe, quel que soit le rythme de l'écran ---
     void Jeu::OnTick(float32 deltaTime) {
+        Mesurer(deltaTime);
+
         if (!mEnMouvement) {
             mAccu = 0.0f;
             return;

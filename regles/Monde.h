@@ -54,6 +54,9 @@ namespace foot {
 
         int32 etape = 0;   // nombre de pas déjà joués
 
+        // Le score : buts marqués par l'équipe 0 (bleue) et l'équipe 1 (rouge).
+        int32 score[2] = {0, 0};
+
         // Un pas dure 1/60 s : 65536 / 60 = 1092 en brut (arrondi vers zéro).
         static Fixe Dt() { return Fixe::DepuisBrut(1092); }
         // Frottement : la vitesse est multipliée par 0,98 à chaque pas.
@@ -155,6 +158,8 @@ namespace foot {
             uint64 h = 14695981039346656037ULL;
             h = Mixer(h, etape);
             h = Mixer(h, nbCapsules);
+            h = Mixer(h, score[0]);
+            h = Mixer(h, score[1]);
             for (int32 i = 0; i < nbCapsules; ++i) {
                 h = MixerObjet(h, capsules[i]);
                 h = Mixer(h, capsules[i].equipe);

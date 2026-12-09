@@ -72,8 +72,17 @@ int TestMonde() {
     Verifier(pas > 50 && pas < 400);
     Verifier(f.capsules[0].pos.x.raw > 100 * 65536);   // elle a avancé avant de s'arrêter
 
+    // Le score commence à zéro, et il change l'empreinte (il fait partie de l'état).
+    Monde g;
+    Preparer(g);
+    Verifier(g.score[0] == 0 && g.score[1] == 0);
+    Monde h2;
+    Preparer(h2);
+    h2.score[0] = 1;
+    Verifier(g.Empreinte() != h2.Empreinte());
+
     // Empreinte de référence, commitée : elle doit être la même sur toutes les machines.
-    Verifier(a.Empreinte() == 10156696426444525261ULL);
+    Verifier(a.Empreinte() == 2655879140268047213ULL);
 
     return echecs;
 }

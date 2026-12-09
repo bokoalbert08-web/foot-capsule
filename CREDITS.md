@@ -50,5 +50,5 @@ Aucun pour l'instant.
 
 - Le texte de l'écran (score, équipe qui joue) utilise la police DroidSans embarquée dans
   le moteur Nkentseu (NkFontEmbedded), sans fichier de police ajouté par l'équipe.
-  Licence de la police : à vérifier. Le code d'affichage a été écrit avec l'aide de Claude
+  Licence de la police : Apache 2 (d'après l'en-tête de NkFontEmbedded.h, dans le kit). Le code d'affichage a été écrit avec l'aide de Claude
   (Anthropic), puis essayé et ajusté par Albert.

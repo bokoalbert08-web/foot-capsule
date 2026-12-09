@@ -1,6 +1,9 @@
 #include "Jeu.h"
 #include "Theme.h"
 #include "NKLogger/NkLog.h"
+#include "NKCanvas/App/NkCanvasTexte.h"
+#include "NKContainers/String/NkFormat.h"
+#include "NKContainers/String/NkString.h"
 
 namespace foot {
 
@@ -220,6 +223,16 @@ namespace foot {
 
         // Le bandeau du tour : il prend la couleur de l'équipe qui joue.
         dl.AddRectFilled(nkgui::NkRect{ox, oy - 22.0f, lm * e, 10.0f}, mTrait == 0 ? kEquipe0 : kEquipe1);
+
+        // Le texte, sous le terrain : l'équipe qui joue à gauche, le score au centre.
+        nkgui::NkGuiFont *police = FontBody();
+        const float32 yTexte = oy + hm * e + 10.0f;
+        const NkString score = NkPrintf("Bleu %d - %d Rouge", mMonde.score[0], mMonde.score[1]);
+        const float32 largeur = renderer::NkTexteLargeur(police, score.CStr());
+        renderer::NkTexte(dl, police, ox + (lm * e - largeur) * 0.5f, yTexte, score.CStr(), kLigne);
+        renderer::NkTexte(dl, police, ox, yTexte,
+                          mTrait == 0 ? "Tour : équipe bleue" : "Tour : équipe rouge",
+                          mTrait == 0 ? kEquipe0 : kEquipe1);
 
         // Les capsules : leur position vient du Monde.
         for (int32 i = 0; i < mMonde.nbCapsules; ++i) {

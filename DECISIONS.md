@@ -61,3 +61,35 @@ la course dépend seulement du nombre de pas et de la pichenette, donc la même
 partie peut être rejouée à l'identique : c'est nécessaire pour le ralenti du
 but et pour les tests. Le temps réel ne sert qu'à l'affichage. La logique
 (regles/) ne lit jamais l'horloge.
+
+## Décision 4 (S2) : de la visée à la pichenette
+
+**Problème.** Le joueur vise avec la souris, donc avec des positions en pixels
+et des nombres décimaux. Les deux machines doivent pourtant appliquer exactement
+la même pichenette, et c'est elle qui passera par le réseau. Il faut décider où
+se fait la conversion.
+
+**Option A.** Envoyer au réseau le geste brut (la position du pointeur en
+décimaux) et laisser chaque machine calculer la vitesse de son côté.
+
+**Option B.** Calculer la vitesse sur la machine du joueur, la convertir en
+entiers (vx, vy), et n'envoyer que (capsule, vx, vy).
+
+**Choix.** Option B : la conversion se fait sur la machine du joueur qui tire, et
+seul le triplet d'entiers (capsule, vx, vy) passe par le réseau.
+
+**Raison.** Deux machines doivent appliquer exactement la même pichenette. Avec
+l'option A, chacune referait le calcul en décimaux (racine carrée,
+multiplication) : la décision 2 a déjà écarté ce risque, car deux processeurs
+peuvent donner des résultats légèrement différents. De plus, la position du
+pointeur est en pixels et dépend de la taille de la fenêtre de chaque joueur
+(échelle et décalage du terrain) : deux machines ne liraient pas le même geste.
+Avec l'option B, la seule conversion de décimal vers entier se fait dans
+CalculerTir, sur une seule machine, et ce qui part est un triplet d'entiers sans
+ambiguïté. C'est aussi ce qui permettra de rejouer le but au ralenti à partir de
+la seule pichenette enregistrée (capsule, vx, vy), et de la comparer entre
+machines dans un test. Conséquence : la machine qui reçoit ne recalcule pas le
+tir, elle vérifie seulement que la capsule appartient à l'équipe qui a le trait
+et que vx et vy ne dépassent pas le maximum possible (150 x 5 = 750), ce qui
+sera écrit en S3. La limite de ce choix est que le joueur adverse doit faire
+confiance à la vitesse reçue, ce qui est acceptable pour un jeu entre amis.

@@ -52,3 +52,8 @@ Aucun pour l'instant.
   le moteur Nkentseu (NkFontEmbedded), sans fichier de police ajouté par l'équipe.
   Licence de la police : Apache 2 (d'après l'en-tête de NkFontEmbedded.h, dans le kit). Le code d'affichage a été écrit avec l'aide de Claude
   (Anthropic), puis essayé et ajusté par Albert.
+
+- ressources/halo.png (planche de 8 images, anneau qui pulse) et le programme
+  ressources/generer_halo.py qui la dessine : écrits avec l'aide de Claude
+  (Anthropic). L'image est tracée par code, sans image extérieure ni licence
+  tierce. Relue et placée dans le dépôt par Albert.

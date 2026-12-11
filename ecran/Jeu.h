@@ -15,6 +15,7 @@ namespace foot {
 
     protected:
         void OnTick(nkentseu::float32 deltaTime) override;
+        bool OnGuiInit() override;
         void OnDraw(nkentseu::nkgui::NkGuiDrawList &dl) override;
         bool OnPointer(const nkentseu::NkPointer &p) override;
 
@@ -42,6 +43,10 @@ namespace foot {
         int32 mSel = -1;
         float32 mCibleX = 0.0f;
         float32 mCibleY = 0.0f;
+
+        // L'animation du halo : planche chargée au démarrage, temps réel cumulé.
+        bool mHaloPret = false;
+        float32 mTempsAnim = 0.0f;
 
         // Statistiques du temps d'image sur une fenêtre de 5 secondes.
         int32 mMesIgnorees = 0;     // les premières images (démarrage) ne comptent pas

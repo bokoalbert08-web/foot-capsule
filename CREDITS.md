@@ -57,3 +57,7 @@ Aucun pour l'instant.
   ressources/generer_halo.py qui la dessine : écrits avec l'aide de Claude
   (Anthropic). L'image est tracée par code, sans image extérieure ni licence
   tierce. Relue et placée dans le dépôt par Albert.
+
+- ecran/Jeu.cpp et Jeu.h (chargement de la planche du halo avec NkImage, animation à
+  12 images par seconde, dessin avec AddImage) : écrits avec l'aide de Claude
+  (Anthropic), puis essayés et ajustés par Albert.

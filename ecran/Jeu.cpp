@@ -4,6 +4,7 @@
 #include "NKCanvas/App/NkCanvasTexte.h"
 #include "NKContainers/String/NkFormat.h"
 #include "NKContainers/String/NkString.h"
+#include "NKImage/Core/NkImage.h"
 
 namespace foot {
 
@@ -23,6 +24,11 @@ namespace foot {
 
         // Durée d'un pas de simulation : 1/60 s, comme Monde::Dt().
         constexpr float32 kPasTemps = 1.0f / 60.0f;
+
+        // Le halo : une planche de 8 images côte à côte, jouée à 12 images par seconde.
+        constexpr uint32 kHaloTexId = 7001u;      // identifiant de l'image (jamais 0)
+        constexpr int32 kHaloImages = 8;
+        constexpr float32 kHaloCadence = 12.0f;   // images de l'animation par seconde
     }
 
     Jeu::Jeu() {
@@ -41,6 +47,21 @@ namespace foot {
             mMonde.AjouterCapsule(6 + i, 1, 800 - xs[i], ys[i]);
         }
         mMonde.PlacerBallon(11, 400, 250);
+    }
+
+    // --- Au démarrage : on charge la planche du halo et on l'envoie à l'écran ---
+    bool Jeu::OnGuiInit() {
+        NkImage planche;
+        if (planche.Load("ressources/halo.png", 4) && planche.IsValid()) {
+            mHaloPret = TeleverserImage(kHaloTexId, planche.Pixels(), planche.Width(), planche.Height());
+        }
+        if (mHaloPret) {
+            logger.Info("[halo] planche chargee : {0} x {1}", planche.Width(), planche.Height());
+        } else {
+            // Le jeu continue sans animation : un halo manquant ne doit pas l'empêcher de démarrer.
+            logger.Error("[halo] ressources/halo.png n'a pas pu etre chargee : jeu sans animation");
+        }
+        return true;
     }
 
     // --- La mesure : moyenne et pire cas du temps d'image, toutes les 5 secondes ---
@@ -69,6 +90,12 @@ namespace foot {
     // --- Le temps : la logique avance à pas fixe, quel que soit le rythme de l'écran ---
     void Jeu::OnTick(float32 deltaTime) {
         Mesurer(deltaTime);
+
+        // L'animation suit le temps réel, pas le nombre d'images de l'écran :
+        // sur un écran à 30 ou à 144 images par seconde, elle va au même rythme.
+        mTempsAnim += deltaTime;
+        const float32 dureeBoucle = static_cast<float32>(kHaloImages) / kHaloCadence;
+        while (mTempsAnim >= dureeBoucle) mTempsAnim -= dureeBoucle;
 
         if (!mEnMouvement) {
             mAccu = 0.0f;
@@ -233,6 +260,24 @@ namespace foot {
         renderer::NkTexte(dl, police, ox, yTexte,
                           mTrait == 0 ? "Tour : équipe bleue" : "Tour : équipe rouge",
                           mTrait == 0 ? kEquipe0 : kEquipe1);
+
+        // Le halo pulse autour des capsules de l'équipe qui joue, tant que rien ne bouge.
+        if (mHaloPret && !mEnMouvement) {
+            int32 image = static_cast<int32>(mTempsAnim * kHaloCadence);
+            if (image < 0) image = 0;
+            if (image >= kHaloImages) image = kHaloImages - 1;
+            const float32 u0 = static_cast<float32>(image) / static_cast<float32>(kHaloImages);
+            const float32 u1 = static_cast<float32>(image + 1) / static_cast<float32>(kHaloImages);
+            const float32 cote = kRayonCapsule * e * 3.4f;   // l'anneau de l'image fait environ un tiers de sa largeur
+            for (int32 i = 0; i < mMonde.nbCapsules; ++i) {
+                const Capsule &c = mMonde.capsules[i];
+                if (c.equipe != mTrait) continue;
+                const float32 cx = ox + VersDecimal(c.pos.x) * e;
+                const float32 cy = oy + VersDecimal(c.pos.y) * e;
+                dl.AddImage(kHaloTexId, nkgui::NkRect{cx - cote * 0.5f, cy - cote * 0.5f, cote, cote},
+                            nkgui::NkVec2(u0, 0.0f), nkgui::NkVec2(u1, 1.0f), nkgui::NkColor(255, 255, 255, 255));
+            }
+        }
 
         // Les capsules : leur position vient du Monde.
         for (int32 i = 0; i < mMonde.nbCapsules; ++i) {

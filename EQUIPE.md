@@ -26,3 +26,18 @@ rédigé FICHE.md et DECISIONS.md.
 Les modules marqués « à confirmer » seront attribués à Yann dès qu'il reprend
 le travail, et ce fichier sera mis à jour. S'il ne reprend pas, Albert les
 assure et le rapport final le dira.
+
+## Situation à la fin de S2
+
+Albert a livré cette semaine : la fenêtre du jeu (terrain, capsules, ballon), la
+visée à la souris avec le passage du tour, la boucle à pas fixe, le score dans la
+logique et à l'écran, la mesure du temps d'image, une première animation (halo) et
+la décision 4. Les modules regles/ et ecran/ sont de lui.
+
+Yann a poussé le 13 décembre, sur la branche yann/mesures : la vérification des
+tests de regles/ sur sa machine (Intel Core i7-1065G7, WSL2 Ubuntu, g++ et clang++),
+ses mesures du temps d'image et son journal. Il n'avait pas poussé de commit utile
+avant cette date. Il déclare dans CREDITS.md l'aide d'un assistant.
+
+Les modules marqués « à confirmer » seront répartis entre Albert et Yann au début de
+la semaine 3.

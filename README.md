@@ -47,5 +47,7 @@ chaîne clang-mingw. Le Jenga 2.8.1 de ~/Jenga choisit un autre compilateur
     C:\Users\O\AppData\Local\Programs\NKCode\tools\jenga.cmd run Jeu
 
 Le chemin de NKCode peut changer d'une machine à l'autre. Les tests de regles/
-(./tests/lancer_tests.sh) n'ont pas besoin du kit compilé et marchent avec les
-deux versions de Jenga.
+(./tests/lancer_tests.sh) passent avec le Jenga de NKCode 2.11.0 et, sur la machine
+d'Albert, avec le Jenga 2.8.1. Sur la machine de Yann, Jenga 2.9.0 avec MSYS2 refuse
+la construction, car le kit Canvas exige libc++ : il a donc vérifié les tests sous
+WSL2 Ubuntu (voir MESURES.md).

@@ -24,8 +24,69 @@ Debug et en Release sur la machine d'Albert.
 
 ## Machine de Yann
 
-À remplir par Yann : son processeur, sa mémoire, le résultat de
-./tests/lancer_tests.sh, et si l'empreinte de référence est identique.
+- Hote : Windows 11 Famille 64 bits, processeur Intel Core i7-1065G7 a 1,30 GHz
+  (4 coeurs, 8 threads), 15,8 Go de memoire, Intel Iris Plus Graphics (1920 x
+  1080 a 60 Hz).
+- Environnement de travail : WSL2 Ubuntu 22.04.5 LTS (noyau Linux 6.6.87.2-microsoft-standard-WSL2,
+  7,6 Go de memoire alloues, WSLg actif).
+- Jenga 2.9.0, compilateurs g++ 11.4.0 et clang++ 14.0.0 sous Ubuntu, kit
+  Canvas Windows du 2026-10-13 07:59 (Jenga 2.8.18) et bibliotheques Linux du
+  moteur Nkentseu (commit 039421b1, 2026-10-15).
+- Etat du depot mesure : commit 0d567db (2026-12-12). Date des mesures : 13 decembre 2026.
+
+### Essai de construction Windows et tests de regles/ (Yann, semaine 2)
+
+Sous Windows avec Jenga 2.9.0 et MSYS2 ucrt64 (`clang++`), `jenga build --config Debug --target TestRegles`
+refuse la construction avant l'edition de liens (2,46 s en Debug, 0,01 s en Release) :
+le kit Canvas Windows est compile avec `libc++` (NKCode / llvm-mingw), tandis que
+MSYS2 ucrt64 lie `libstdc++`. NKCode n'etant pas installe sur la machine, la
+verification des tests et de la fenetre a ete faite sous WSL2 Ubuntu.
+
+| Mesure | Valeur | Methode | Date |
+|---|---|---|---|
+| Construction de TestRegles (g++ 11.4.0, `-std=c++17 -Wall -g -O0`) | 2,25 s | `/usr/bin/time` sous Ubuntu WSL2 | 13 decembre 2026 |
+| Execution de TestRegles (Debug g++) | 0,00 s (code de sortie 0) | `/usr/bin/time` sous Ubuntu WSL2 | 13 decembre 2026 |
+| Construction de TestRegles (g++ 11.4.0, `-std=c++17 -Wall -O2 -DNDEBUG`) | 1,53 s | `/usr/bin/time` sous Ubuntu WSL2 | 13 decembre 2026 |
+| Execution de TestRegles (Release g++) | 0,00 s (code de sortie 0) | `/usr/bin/time` sous Ubuntu WSL2 | 13 decembre 2026 |
+| Construction de TestRegles (clang++ 14.0.0, `-std=c++17 -Wall -O2 -DNDEBUG`) | 2,72 s | `/usr/bin/time` sous Ubuntu WSL2 | 13 decembre 2026 |
+| Execution de TestRegles (Release clang++) | 0,00 s (code de sortie 0) | `/usr/bin/time` sous Ubuntu WSL2 | 13 decembre 2026 |
+| Construction de la fenetre Jeu (clang++ 14.0.0, Debug-Linux Nkentseu 039421b1) | 6,15 s | `time` sous Ubuntu WSL2 | 13 decembre 2026 |
+
+Determinisme entre deux processeurs : les trois executions de TestRegles sur
+l'Intel Core i7-1065G7 (Ubuntu Linux, g++ et clang++) rendent le code de sortie 0
+sans avertissement. L'empreinte de reference actuelle dans `tests/test_monde.cpp`
+(`2655879140268047213`, mise a jour en S2 avec l'ajout du score dans `Empreinte()`)
+est identique sur le processeur d'Albert (Core i3-1115G4 sous Windows) et sur
+celui de Yann (Core i7-1065G7 sous Linux).
+
+### Temps d'image sur la machine de Yann (semaine 2)
+
+Methode : meme instrumentation dans `ecran/Jeu.cpp` (cumul de `deltaTime` sur des
+fenetres de 5 s apres 60 images ignorees, ecrit dans `logs/app.log`). Fenetre de
+960 x 640 sous WSLg, backend OpenGL 4.5 (rendu logiciel Mesa `llvmpipe`, LLVM 15.0.7),
+planche `ressources/halo.png` chargee (`768 x 96`), police embarquee `DroidSans`
+chargee (`723` glyphes). Machine : Intel Core i7-1065G7, WSL2 Ubuntu (7,6 Go).
+Date : 13 decembre 2026.
+
+| Serie | Situation | Fenetres de 5 s | Moyenne (des 5 s) | Pire cas |
+|---|---|---|---|---|
+| Debug Linux WSLg n°1 | fenetre ouverte, sans toucher (1 466 images en 30 s) | 6 | 17 844 a 24 526 us (20 814 us en moyenne) | 66 186 us |
+
+Detail des 6 fenetres mesurees dans `logs/app.log` :
+- 281 images : moyenne 17 844 us, pire 34 884 us
+- 280 images : moyenne 17 871 us, pire 43 945 us
+- 236 images : moyenne 21 199 us, pire 41 276 us
+- 204 images : moyenne 24 526 us, pire 66 186 us
+- 210 images : moyenne 23 814 us, pire 57 396 us
+- 255 images : moyenne 19 629 us, pire 41 997 us
+
+Lecture : sous WSLg en rendu logiciel `llvmpipe` (Debug), la cadence tourne autour
+de 48 images par seconde (20,8 ms en moyenne), contre 60 images par seconde chez
+Albert sous DirectX 11 materiel. Le ralentissement et les pics jusqu'a 66,2 ms
+s'expliquent par la rasterisation CPU sous `llvmpipe` et la configuration Debug
+des bibliotheques du moteur. Limite : ces chiffres ne mesurent pas encore une
+execution native Windows avec acceleration materielle (a mesurer apres installation
+de NKCode ou d'une chaine `clang-mingw` avec `libc++`).
 
 ## Construction de la fenêtre (semaine 2)
 

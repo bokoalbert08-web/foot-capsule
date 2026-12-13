@@ -61,3 +61,12 @@ Aucun pour l'instant.
 - ecran/Jeu.cpp et Jeu.h (chargement de la planche du halo avec NkImage, animation à
   12 images par seconde, dessin avec AddImage) : écrits avec l'aide de Claude
   (Anthropic), puis essayés et ajustés par Albert.
+
+## Aide d'un outil : Antigravity / Gemini (Yann)
+
+En semaine 2, Yann a utilisé l'assistant Antigravity (Gemini) pour diagnostiquer
+l'incompatibilité entre le kit Canvas Windows (`libc++`) et MSYS2 (`libstdc++`),
+compiler et exécuter `TestRegles` et `Jeu` sous WSL2 Ubuntu avec les bibliothèques
+du moteur Nkentseu, et rédiger les ajouts de Yann dans `MESURES.md` et
+`journal/25P913.md`. Toutes les compilations, exécutions et mesures de `logs/app.log`
+ont été produites directement sur la machine de Yann.

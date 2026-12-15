@@ -70,3 +70,9 @@ compiler et exécuter `TestRegles` et `Jeu` sous WSL2 Ubuntu avec les bibliothè
 du moteur Nkentseu, et rédiger les ajouts de Yann dans `MESURES.md` et
 `journal/25P913.md`. Toutes les compilations, exécutions et mesures de `logs/app.log`
 ont été produites directement sur la machine de Yann.
+
+En semaine 3, Yann a également utilisé Antigravity (Gemini) pour concevoir et
+vérifier `reseau/Message.h` (codage petit-boutiste par décalages de bits et somme
+de contrôle FNV-1a 32 bits, sans bibliothèque standard) ainsi que
+`tests/test_reseau.cpp`. Toutes les compilations et exécutions des tests en Debug
+et Release ont été réalisées sur la machine de Yann.

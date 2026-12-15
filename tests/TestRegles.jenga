@@ -11,6 +11,6 @@ with project("TestRegles"):
     cppdialect("C++17")
 
     files(["**.cpp"])
-    includedirs(["%{wks.location}/regles"])
+    includedirs(["%{wks.location}/regles", "%{wks.location}/reseau"])
 
     usecanvas()

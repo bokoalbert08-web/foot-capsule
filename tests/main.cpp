@@ -3,10 +3,12 @@
 
 int TestFixe();
 int TestMonde();
+int TestReseau();
 
 int main() {
     int echecs = 0;
     echecs += TestFixe();
     echecs += TestMonde();
+    echecs += TestReseau();
     return echecs;
 }

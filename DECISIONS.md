@@ -93,3 +93,27 @@ tir, elle vérifie seulement que la capsule appartient à l'équipe qui a le tra
 et que vx et vy ne dépassent pas le maximum possible (150 x 5 = 750), ce qui
 sera écrit en S3. La limite de ce choix est que le joueur adverse doit faire
 confiance à la vitesse reçue, ce qui est acceptable pour un jeu entre amis.
+
+## Décision 5 (S3) : la distance entre deux objets
+
+**Problème.** Pour les collisions, la logique doit connaître la distance entre
+deux capsules, donc calculer une racine carrée. Il faut décider avec quels
+nombres.
+
+**Option A.** Racine carrée en décimaux (float).
+
+**Option B.** Racine carrée entière, écrite à la main (méthode de Newton sur des
+entiers de 64 bits), appliquée aux valeurs brutes de la virgule fixe.
+
+**Choix.** Option B : RacineEntiere et DistanceFixe, dans regles/Maths.h.
+
+**Raison.** La décision 2 pose une règle simple : aucun float dans regles/. Avec
+l'option A, il aurait fallu convertir en décimaux puis revenir aux entiers, et nous
+ne maîtrisons ni la façon dont le moteur écrit sa racine carrée, ni les options de
+compilation de chaque machine. La racine entière ne dépend que d'additions, de
+multiplications et de divisions entières : son résultat est le même partout, et elle
+se vérifie entièrement par un test (pour tout n de 0 à 20000, r x r <= n <
+(r+1) x (r+1)). Le coût est négligeable : au plus quelques dizaines d'itérations
+pour chacune des 45 paires de capsules à chaque pas. Limite : les calculs passent par
+des entiers de 64 bits ; le carré de la plus grande distance du terrain (environ
+3,8 x 10^15) tient très largement dans cette taille (environ 9,2 x 10^18).

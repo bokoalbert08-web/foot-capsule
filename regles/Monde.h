@@ -5,6 +5,7 @@
 
 #include "NKCore/NkTypes.h"
 #include "Fixe.h"
+#include "Maths.h"
 
 namespace foot {
 
@@ -61,6 +62,14 @@ namespace foot {
         static Fixe Dt() { return Fixe::DepuisBrut(1092); }
         // Frottement : la vitesse est multipliée par 0,98 à chaque pas.
         static Fixe Frottement() { return Fixe::DepuisBrut(64225); }
+
+        // Les chocs : rayons (en unités du monde), inverse des masses et restitution.
+        // Une capsule est quatre fois plus lourde que le ballon : 1/4 et 1 en virgule fixe.
+        static Fixe RayonCapsule() { return Fixe::DepuisEntier(22); }
+        static Fixe RayonBallon() { return Fixe::DepuisEntier(12); }
+        static Fixe InvMasseCapsule() { return Fixe::DepuisBrut(16384); }   // 0,25
+        static Fixe InvMasseBallon() { return Fixe::DepuisEntier(1); }      // 1
+        static Fixe Restitution() { return Fixe::DepuisBrut(58982); }       // 0,9 : un choc garde 90 % de la vitesse relative
 
         // Vitesse en dessous de laquelle un objet est considéré à l'arrêt : 2 unités par seconde.
         static Fixe SeuilArret() { return Fixe::DepuisEntier(2); }
@@ -126,10 +135,56 @@ namespace foot {
             if (AbsFixe(o.vit.y) < SeuilArret()) o.vit.y = Fixe::DepuisEntier(0);
         }
 
-        // Un pas de simulation. L'ordre est toujours le même : capsules, puis ballon.
+        // Le choc entre deux objets ronds a et b. Ne fait rien s'ils ne se touchent pas.
+        // 1. On les écarte le long de la ligne qui joint leurs centres (le plus léger recule le plus).
+        // 2. S'ils se rapprochent, on échange de la vitesse le long de cette ligne (choc élastique amorti).
+        void ResoudreChoc(Objet& a, Fixe rayonA, Fixe invMasseA, Objet& b, Fixe rayonB, Fixe invMasseB) {
+            const Fixe dx = b.pos.x - a.pos.x;
+            const Fixe dy = b.pos.y - a.pos.y;
+            const Fixe d = DistanceFixe(dx, dy);
+            const Fixe somme = rayonA + rayonB;
+            if (!(d < somme)) return;     // ils ne se touchent pas
+            if (d.raw == 0) return;       // même centre : pas de direction, cas rare ignoré
+
+            // La normale : vecteur de longueur 1 allant de a vers b.
+            const Fixe nx = dx / d;
+            const Fixe ny = dy / d;
+
+            // 1. Séparation, répartie selon l'inverse des masses.
+            const Fixe invSomme = invMasseA + invMasseB;
+            const Fixe recouvrement = somme - d;
+            const Fixe partA = recouvrement * (invMasseA / invSomme);
+            const Fixe partB = recouvrement - partA;
+            a.pos.x = a.pos.x - nx * partA;
+            a.pos.y = a.pos.y - ny * partA;
+            b.pos.x = b.pos.x + nx * partB;
+            b.pos.y = b.pos.y + ny * partB;
+
+            // 2. Vitesse : on ne change rien s'ils s'éloignent déjà.
+            const Fixe vrel = (a.vit.x - b.vit.x) * nx + (a.vit.y - b.vit.y) * ny;
+            if (vrel.raw <= 0) return;
+            const Fixe impulsion = (vrel * (Fixe::DepuisEntier(1) + Restitution())) / invSomme;
+            a.vit.x = a.vit.x - nx * (impulsion * invMasseA);
+            a.vit.y = a.vit.y - ny * (impulsion * invMasseA);
+            b.vit.x = b.vit.x + nx * (impulsion * invMasseB);
+            b.vit.y = b.vit.y + ny * (impulsion * invMasseB);
+        }
+
+        // Un pas de simulation. L'ordre est toujours le même : les capsules, puis le ballon,
+        // puis les chocs (capsules deux à deux par indice, puis chaque capsule contre le ballon).
         void Pas() {
             for (int32 i = 0; i < nbCapsules; ++i) AvancerObjet(capsules[i]);
             AvancerObjet(ballon);
+            for (int32 i = 0; i < nbCapsules; ++i) {
+                for (int32 k = i + 1; k < nbCapsules; ++k) {
+                    ResoudreChoc(capsules[i], RayonCapsule(), InvMasseCapsule(),
+                                 capsules[k], RayonCapsule(), InvMasseCapsule());
+                }
+            }
+            for (int32 i = 0; i < nbCapsules; ++i) {
+                ResoudreChoc(capsules[i], RayonCapsule(), InvMasseCapsule(),
+                             ballon, RayonBallon(), InvMasseBallon());
+            }
             ++etape;
         }
 

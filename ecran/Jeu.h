@@ -34,7 +34,6 @@ namespace foot {
         float32 mOy = 0.0f;
 
         // Le tour : l'équipe qui joue, et la partie en cours de mouvement ou non.
-        int32 mTrait = 0;
         bool mEnMouvement = false;
         float32 mAccu = 0.0f;   // temps réel accumulé, pour avancer à pas fixe
 

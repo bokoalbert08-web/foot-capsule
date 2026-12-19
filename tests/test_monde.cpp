@@ -82,7 +82,7 @@ int TestMonde() {
     Verifier(g.Empreinte() != h2.Empreinte());
 
     // Empreinte de référence, commitée : elle doit être la même sur toutes les machines.
-    Verifier(a.Empreinte() == 2655879140268047213ULL);
+    Verifier(a.Empreinte() == 15425231169446512593ULL);
 
     return echecs;
 }

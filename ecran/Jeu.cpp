@@ -47,6 +47,8 @@ namespace foot {
             mMonde.AjouterCapsule(6 + i, 1, 800 - xs[i], ys[i]);
         }
         mMonde.PlacerBallon(11, 400, 250);
+        mMonde.AjouterBut(12, 0, 0, 250);
+        mMonde.AjouterBut(13, 1, 800, 250);
     }
 
     // --- Au démarrage : on charge la planche du halo et on l'envoie à l'écran ---
@@ -109,7 +111,7 @@ namespace foot {
             mAccu -= kPasTemps;
             if (mMonde.TousArretes()) {
                 mEnMouvement = false;
-                mTrait = 1 - mTrait;   // le tour passe à l'adversaire
+                mMonde.FinDuTour();   // compte le tour, passe le trait (ou rengagement après un but)
                 mAccu = 0.0f;
                 break;
             }
@@ -139,7 +141,7 @@ namespace foot {
     }
 
     bool Jeu::OnPointer(const NkPointer &p) {
-        if (mEch <= 0.0f || mEnMouvement) return false;   // rien à viser avant le premier dessin ni pendant le mouvement
+        if (mEch <= 0.0f || mEnMouvement || mMonde.Terminee()) return false;   // rien à viser avant le premier dessin ni pendant le mouvement
 
         // Pixels de la fenêtre -> unités du monde.
         const float32 wx = (p.x - mOx) / mEch;
@@ -149,7 +151,7 @@ namespace foot {
             case NkPointerPhase::NK_POINTER_DOWN: {
                 for (int32 i = 0; i < mMonde.nbCapsules; ++i) {
                     const Capsule &c = mMonde.capsules[i];
-                    if (c.equipe != mTrait) continue;   // on ne joue que ses propres capsules
+                    if (c.equipe != mMonde.trait) continue;   // on ne joue que ses propres capsules
                     const float32 dx = wx - VersDecimal(c.pos.x);
                     const float32 dy = wy - VersDecimal(c.pos.y);
                     if (dx * dx + dy * dy <= kRayonPrise * kRayonPrise) {
@@ -243,13 +245,13 @@ namespace foot {
         }
 
         // Les deux buts, sur les bords gauche et droit.
-        const float32 hb = 120.0f * e;
+        const float32 hb = 2.0f * VersDecimal(Monde::DemiOuvertureBut()) * e;   // même ouverture que la logique
         const float32 yb = oy + (hm * e - hb) * 0.5f;
         dl.AddRectFilled(nkgui::NkRect{ox - 14.0f, yb, 14.0f, hb}, kBut);
         dl.AddRectFilled(nkgui::NkRect{ox + lm * e, yb, 14.0f, hb}, kBut);
 
         // Le bandeau du tour : il prend la couleur de l'équipe qui joue.
-        dl.AddRectFilled(nkgui::NkRect{ox, oy - 22.0f, lm * e, 10.0f}, mTrait == 0 ? kEquipe0 : kEquipe1);
+        dl.AddRectFilled(nkgui::NkRect{ox, oy - 22.0f, lm * e, 10.0f}, mMonde.trait == 0 ? kEquipe0 : kEquipe1);
 
         // Le texte, sous le terrain : l'équipe qui joue à gauche, le score au centre.
         nkgui::NkGuiFont *police = FontBody();
@@ -258,8 +260,24 @@ namespace foot {
         const float32 largeur = renderer::NkTexteLargeur(police, score.CStr());
         renderer::NkTexte(dl, police, ox + (lm * e - largeur) * 0.5f, yTexte, score.CStr(), kLigne);
         renderer::NkTexte(dl, police, ox, yTexte,
-                          mTrait == 0 ? "Tour : équipe bleue" : "Tour : équipe rouge",
-                          mTrait == 0 ? kEquipe0 : kEquipe1);
+                          mMonde.trait == 0 ? "Tour : équipe bleue" : "Tour : équipe rouge",
+                          mMonde.trait == 0 ? kEquipe0 : kEquipe1);
+
+        // Les tours joués, à droite ; puis le résultat quand la partie est finie.
+        const NkString tours = NkPrintf("Tours %d - %d sur %d", mMonde.toursJoues[0], mMonde.toursJoues[1], mMonde.toursParEquipe);
+        const float32 largeurTours = renderer::NkTexteLargeur(police, tours.CStr());
+        renderer::NkTexte(dl, police, ox + lm * e - largeurTours, yTexte, tours.CStr(), kLigne);
+
+        if (mMonde.Terminee()) {
+            const char *message = "Match nul";
+            if (mMonde.resultat == Resultat::Victoire0) message = "Victoire de l'équipe bleue !";
+            if (mMonde.resultat == Resultat::Victoire1) message = "Victoire de l'équipe rouge !";
+            const float32 lMsg = renderer::NkTexteLargeur(police, message);
+            const float32 xMsg = ox + (lm * e - lMsg) * 0.5f;
+            const float32 yMsg = oy + hm * e * 0.5f - 40.0f;
+            dl.AddRectFilled(nkgui::NkRect{xMsg - 14.0f, yMsg - 8.0f, lMsg + 28.0f, 40.0f}, kFond);
+            renderer::NkTexte(dl, police, xMsg, yMsg, message, kLigne);
+        }
 
         // Le halo pulse autour des capsules de l'équipe qui joue, tant que rien ne bouge.
         if (mHaloPret && !mEnMouvement) {
@@ -271,7 +289,7 @@ namespace foot {
             const float32 cote = kRayonCapsule * e * 3.4f;   // l'anneau de l'image fait environ un tiers de sa largeur
             for (int32 i = 0; i < mMonde.nbCapsules; ++i) {
                 const Capsule &c = mMonde.capsules[i];
-                if (c.equipe != mTrait) continue;
+                if (c.equipe != mMonde.trait) continue;
                 const float32 cx = ox + VersDecimal(c.pos.x) * e;
                 const float32 cy = oy + VersDecimal(c.pos.y) * e;
                 dl.AddImage(kHaloTexId, nkgui::NkRect{cx - cote * 0.5f, cy - cote * 0.5f, cote, cote},

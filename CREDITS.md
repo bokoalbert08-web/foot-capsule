@@ -71,5 +71,28 @@ du moteur Nkentseu, et rédiger les ajouts de Yann dans `MESURES.md` et
 `journal/25P913.md`. Toutes les compilations, exécutions et mesures de `logs/app.log`
 ont été produites directement sur la machine de Yann.
 
+<<<<<<< HEAD
 - regles/Maths.h, regles/Monde.h (chocs), tests/test_maths.cpp et tests/test_collisions.cpp :
   écrits avec l'aide de Claude (Anthropic), puis essayés et ajustés par Albert.
+=======
+## Ressources sonores (S3, Yann)
+
+Les 6 fichiers audio (`WAV PCM 16 bits mono, 22 050 Hz`, total `398,4 Kio`) sont
+synthétisés localement par le script `ressources/generer_sons.py` (bibliothèque
+standard Python uniquement, graine fixe, écrit avec l'aide d'Antigravity / Gemini
+puis exécuté et vérifié par Yann). Ils ne reprennent aucun fichier tiers et sont
+placés sous licence CC0 (création originale de l'équipe pour le projet) :
+
+- `ressources/musique.wav` (`8,00 s`, `352 844 octets`) : boucle musicale légère
+  (4 mesures à 120 BPM).
+- `ressources/choc_capsules.wav` (`0,10 s`, `4 454 octets`) : choc capsule contre
+  capsule.
+- `ressources/choc_ballon.wav` (`0,13 s`, `5 776 octets`) : choc capsule contre
+  ballon.
+- `ressources/choc_bord.wav` (`0,11 s`, `4 894 octets`) : rebond sur le bord du
+  terrain.
+- `ressources/but.wav` (`0,85 s`, `37 528 octets`) : sifflet court et accord de
+  but.
+- `ressources/interface.wav` (`0,05 s`, `2 468 octets`) : clic discret
+  d'interface.
+>>>>>>> origin/yann/sons

@@ -71,10 +71,8 @@ du moteur Nkentseu, et rédiger les ajouts de Yann dans `MESURES.md` et
 `journal/25P913.md`. Toutes les compilations, exécutions et mesures de `logs/app.log`
 ont été produites directement sur la machine de Yann.
 
-<<<<<<< HEAD
 - regles/Maths.h, regles/Monde.h (chocs), tests/test_maths.cpp et tests/test_collisions.cpp :
   écrits avec l'aide de Claude (Anthropic), puis essayés et ajustés par Albert.
-=======
 ## Ressources sonores (S3, Yann)
 
 Les 6 fichiers audio (`WAV PCM 16 bits mono, 22 050 Hz`, total `398,4 Kio`) sont
@@ -95,4 +93,8 @@ placés sous licence CC0 (création originale de l'équipe pour le projet) :
   but.
 - `ressources/interface.wav` (`0,05 s`, `2 468 octets`) : clic discret
   d'interface.
->>>>>>> origin/yann/sons
+En semaine 3, Yann a également utilisé Antigravity (Gemini) pour concevoir et
+vérifier `reseau/Message.h` (codage petit-boutiste par décalages de bits et somme
+de contrôle FNV-1a 32 bits, sans bibliothèque standard) ainsi que
+`tests/test_reseau.cpp`. Toutes les compilations et exécutions des tests en Debug
+et Release ont été réalisées sur la machine de Yann.

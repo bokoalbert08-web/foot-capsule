@@ -18,12 +18,16 @@ namespace foot {
 
     enum class Genre : int32 { Capsule = 0, Ballon = 1, But = 2 };
 
+    // Issue de la partie : tant qu'elle vaut EnCours, on joue.
+    enum class Resultat : int32 { EnCours = 0, Victoire0 = 1, Victoire1 = 2, Nul = 3 };
+
     // Famille d'objets : tous ont un identifiant, un genre, une position et une vitesse.
     struct Objet {
         int32 id = 0;
         Genre genre = Genre::Capsule;
         Vec2 pos;
         Vec2 vit;   // en unités par seconde
+        Vec2 depart;   // position de départ, retrouvée après chaque but (rengagement)
     };
 
     struct Capsule : Objet {
@@ -58,6 +62,20 @@ namespace foot {
         // Le score : buts marqués par l'équipe 0 (bleue) et l'équipe 1 (rouge).
         int32 score[2] = {0, 0};
 
+        // Les tours : l'équipe qui a le trait, et combien de tours chaque équipe a joués.
+        // La durée se compte en tours (10 = match court, 20 = match long), jamais en minutes.
+        int32 trait = 0;
+        int32 toursJoues[2] = {0, 0};
+        int32 toursParEquipe = 10;
+        int32 encaisseur = -1;   // équipe qui vient d'encaisser pendant ce tour, -1 sinon
+        Resultat resultat = Resultat::EnCours;
+
+        static int32 ButsPourGagner() { return 5; }
+        // Demi-ouverture de la cage : le but va de (y du but - 80) à (y du but + 80), soit 160 en tout.
+        static Fixe DemiOuvertureBut() { return Fixe::DepuisEntier(80); }
+
+        bool Terminee() const { return resultat != Resultat::EnCours; }
+
         // Un pas dure 1/60 s : 65536 / 60 = 1092 en brut (arrondi vers zéro).
         static Fixe Dt() { return Fixe::DepuisBrut(1092); }
         // Frottement : la vitesse est multipliée par 0,98 à chaque pas.
@@ -91,12 +109,14 @@ namespace foot {
             c.equipe = equipe;
             c.pos.x = Fixe::DepuisEntier(x);
             c.pos.y = Fixe::DepuisEntier(y);
+            c.depart = c.pos;
         }
 
         void PlacerBallon(int32 id, int32 x, int32 y) {
             ballon.id = id;
             ballon.pos.x = Fixe::DepuisEntier(x);
             ballon.pos.y = Fixe::DepuisEntier(y);
+            ballon.depart = ballon.pos;
         }
 
         void AjouterBut(int32 id, int32 equipe, int32 x, int32 y) {
@@ -110,21 +130,42 @@ namespace foot {
 
         // La pichenette : donne une vitesse à une capsule (vx, vy en unités par seconde).
         void Pichenette(int32 indiceCapsule, int32 vx, int32 vy) {
+            if (Terminee()) return;   // la partie est finie : plus de pichenette
             if (indiceCapsule < 0 || indiceCapsule >= nbCapsules) return;
             capsules[indiceCapsule].vit.x = Fixe::DepuisEntier(vx);
             capsules[indiceCapsule].vit.y = Fixe::DepuisEntier(vy);
         }
 
+        // Renvoie l'indice du but dont la ligne est franchie au point p, ou -1.
+        // La ligne est franchie quand p dépasse le bord du terrain (x < 0 ou x > largeur)
+        // ET que p.y est entre les poteaux. Hors de l'ouverture, c'est un mur.
+        int32 ButTraverse(Vec2 p) const {
+            const Fixe zero = Fixe::DepuisEntier(0);
+            const Fixe milieu = Fixe::DepuisBrut(largeur.raw / 2);
+            for (int32 i = 0; i < nbButs; ++i) {
+                const But& b = buts[i];
+                const bool gauche = b.pos.x < milieu;
+                const bool franchi = gauche ? (p.x < zero) : (p.x > largeur);
+                if (!franchi) continue;
+                if (!(AbsFixe(p.y - b.pos.y) > DemiOuvertureBut())) return i;
+            }
+            return -1;
+        }
+
         // Avance un objet mobile d'un pas : déplacement, rebond sur les bords, frottement.
-        void AvancerObjet(Objet& o) {
+        // Le ballon (peutMarquer) ne rebondit pas dans l'ouverture d'un but : il la traverse.
+        void AvancerObjet(Objet& o, bool peutMarquer = false) {
             o.pos.x = o.pos.x + o.vit.x * Dt();
             o.pos.y = o.pos.y + o.vit.y * Dt();
 
             const Fixe zero = Fixe::DepuisEntier(0);
-            if (o.pos.x < zero) { o.pos.x = zero; o.vit.x = -o.vit.x; }
-            if (o.pos.x > largeur) { o.pos.x = largeur; o.vit.x = -o.vit.x; }
-            if (o.pos.y < zero) { o.pos.y = zero; o.vit.y = -o.vit.y; }
-            if (o.pos.y > hauteur) { o.pos.y = hauteur; o.vit.y = -o.vit.y; }
+            const bool passeParBut = peutMarquer && ButTraverse(o.pos) >= 0;
+            if (!passeParBut) {
+                if (o.pos.x < zero) { o.pos.x = zero; o.vit.x = -o.vit.x; }
+                if (o.pos.x > largeur) { o.pos.x = largeur; o.vit.x = -o.vit.x; }
+                if (o.pos.y < zero) { o.pos.y = zero; o.vit.y = -o.vit.y; }
+                if (o.pos.y > hauteur) { o.pos.y = hauteur; o.vit.y = -o.vit.y; }
+            }
 
             o.vit.x = o.vit.x * Frottement();
             o.vit.y = o.vit.y * Frottement();
@@ -173,8 +214,9 @@ namespace foot {
         // Un pas de simulation. L'ordre est toujours le même : les capsules, puis le ballon,
         // puis les chocs (capsules deux à deux par indice, puis chaque capsule contre le ballon).
         void Pas() {
+            if (Terminee()) return;   // partie finie : le monde est figé
             for (int32 i = 0; i < nbCapsules; ++i) AvancerObjet(capsules[i]);
-            AvancerObjet(ballon);
+            AvancerObjet(ballon, true);
             for (int32 i = 0; i < nbCapsules; ++i) {
                 for (int32 k = i + 1; k < nbCapsules; ++k) {
                     ResoudreChoc(capsules[i], RayonCapsule(), InvMasseCapsule(),
@@ -185,7 +227,54 @@ namespace foot {
                 ResoudreChoc(capsules[i], RayonCapsule(), InvMasseCapsule(),
                              ballon, RayonBallon(), InvMasseBallon());
             }
+            // Un seul contrôle de but par pas, après tous les chocs : un but ne peut pas être compté deux fois.
+            const int32 iBut = ButTraverse(ballon.pos);
+            if (iBut >= 0) MarquerBut(iBut);
             ++etape;
+        }
+
+        // Toutes les capsules et le ballon reviennent à leur position de départ, à l'arrêt.
+        void RemettreEnPlace() {
+            for (int32 i = 0; i < nbCapsules; ++i) {
+                capsules[i].pos = capsules[i].depart;
+                capsules[i].vit = Vec2{};
+            }
+            ballon.pos = ballon.depart;
+            ballon.vit = Vec2{};
+        }
+
+        // Le ballon a franchi le but numéro iBut : l'autre équipe marque, tout revient au départ,
+        // et l'équipe qui a encaissé rengagera (le trait change à la fin du tour, dans FinDuTour).
+        void MarquerBut(int32 iBut) {
+            const int32 perdant = buts[iBut].equipe;   // l'équipe qui défendait ce but
+            const int32 gagnant = 1 - perdant;
+            ++score[gagnant];
+            RemettreEnPlace();
+            encaisseur = perdant;
+            if (score[gagnant] >= ButsPourGagner()) {
+                resultat = (gagnant == 0) ? Resultat::Victoire0 : Resultat::Victoire1;
+            }
+        }
+
+        // Fin du match au nombre de tours : meilleur score gagne, score égal = nul.
+        void Conclure() {
+            if (score[0] > score[1]) resultat = Resultat::Victoire0;
+            else if (score[1] > score[0]) resultat = Resultat::Victoire1;
+            else resultat = Resultat::Nul;
+        }
+
+        // À appeler quand tout s'est arrêté après une pichenette : compte le tour et passe le trait.
+        // Après un but, c'est l'équipe qui a encaissé qui rengage ; sinon le trait passe à l'adversaire.
+        void FinDuTour() {
+            if (Terminee()) return;
+            ++toursJoues[trait];
+            if (encaisseur >= 0) {
+                trait = encaisseur;
+                encaisseur = -1;
+            } else {
+                trait = 1 - trait;
+            }
+            if (toursJoues[0] >= toursParEquipe && toursJoues[1] >= toursParEquipe) Conclure();
         }
 
         // Empreinte FNV-1a 64 bits de tout l'état, octet par octet
@@ -215,6 +304,11 @@ namespace foot {
             h = Mixer(h, nbCapsules);
             h = Mixer(h, score[0]);
             h = Mixer(h, score[1]);
+            h = Mixer(h, trait);
+            h = Mixer(h, toursJoues[0]);
+            h = Mixer(h, toursJoues[1]);
+            h = Mixer(h, encaisseur);
+            h = Mixer(h, static_cast<int32>(resultat));
             for (int32 i = 0; i < nbCapsules; ++i) {
                 h = MixerObjet(h, capsules[i]);
                 h = Mixer(h, capsules[i].equipe);

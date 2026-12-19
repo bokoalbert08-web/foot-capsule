@@ -5,6 +5,7 @@ int TestFixe();
 int TestMonde();
 int TestMaths();
 int TestCollisions();
+int TestButs();
 
 int main() {
     int echecs = 0;
@@ -12,5 +13,6 @@ int main() {
     echecs += TestMonde();
     echecs += TestMaths();
     echecs += TestCollisions();
+    echecs += TestButs();
     return echecs;
 }

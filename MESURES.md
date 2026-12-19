@@ -118,3 +118,41 @@ on ne peut pas attribuer chaque fenêtre à une phase.
 Limites : cette mesure donne l'intervalle entre deux images, pas le temps de
 calcul et de dessin. La synchronisation verticale ramène la moyenne vers 16,7 ms
 tant que le jeu tient la cadence.
+
+## Temps d'image, soirée du 9 décembre (ajout de la semaine 3)
+
+Même méthode que ci-dessus (journal logs/app.log, fenêtres de 5 s, 60 premières
+images ignorées). Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11.
+Date : 9 décembre 2026, deux sessions du soir relevées dans les fichiers
+logs/app_2026-12-09_223608_14204.log et logs/app_2026-12-09_224619_12184.log.
+
+| Session | Fenêtres de 5 s | Moyenne (des 5 s) | Pire cas |
+|---|---|---|---|
+| 22 h 36 (configuration non notée sur le moment) | 7 | 16 733 à 16 811 us (16 779 us en moyenne) | 18 295 us |
+| 22 h 46, Debug | 6 | 16 778 à 25 296 us (20 115 us en moyenne) | 53 010 us |
+
+Lecture : la session de 22 h 36 reste stable, à 60 images par seconde. Dans celle de
+22 h 46, les trois premières fenêtres sont normales (16 810 us en moyenne), puis la
+cadence tombe à 244, 198 et 205 images pour 5 s (23 420 us en moyenne sur ces trois
+fenêtres), avec un pire cas de 53 010 us. La première fenêtre de cette session a
+aussi une image à 30 138 us.
+
+Limites : l'action faite pendant la dégradation n'a pas été notée, donc la cause
+reste non établie. Hypothèses non mesurées : coût du dessin de la visée, de la
+logique ou de la souris en Debug. À mesurer séparément (durée de OnTick et de
+OnDraw) quand la partie complète sera en place.
+
+## Déterminisme : empreinte de référence (semaine 3)
+
+Le test de 10 pas (tests/test_monde.cpp) compare l'empreinte de l'état à une valeur
+de référence. La référence est passée de 2655879140268047213 à 15425231169446512593
+le 19 décembre 2026, parce que l'empreinte contient maintenant aussi le trait, les
+tours joués, l'équipe qui vient d'encaisser et le résultat de la partie.
+
+| Machine | Chaîne de compilation | Résultat du test | Date |
+|---|---|---|---|
+| Albert : Intel Core i3-1115G4, Windows | clang-mingw, Debug puis Release (./tests/lancer_tests.sh) | OK (code de sortie 0) dans les deux | 19 décembre 2026 |
+| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ et clang++ | à confirmer sur main (ea3a288 ou plus récent) | - |
+
+Limites : les deux processeurs sont de la famille x86-64 ; le test prouve donc
+l'accord entre ces machines, pas encore avec un autre type de processeur.

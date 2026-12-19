@@ -117,3 +117,38 @@ se vérifie entièrement par un test (pour tout n de 0 à 20000, r x r <= n <
 pour chacune des 45 paires de capsules à chaque pas. Limite : les calculs passent par
 des entiers de 64 bits ; le carré de la plus grande distance du terrain (environ
 3,8 x 10^15) tient très largement dans cette taille (environ 9,2 x 10^18).
+
+## Décision 6 (S3) : où vivent le trait, les tours et le résultat
+
+**Problème.** Pour finir une partie, il faut savoir quelle équipe a le trait, combien
+de tours chacune a joués, et qui a gagné. Jusqu'ici, le trait était dans la
+classe de l'écran (Jeu). Il faut décider si ces informations restent dans l'écran
+ou passent dans la logique (Monde).
+
+**Option A.** Garder le trait et le compte des tours dans Jeu, et ne mettre dans
+Monde que le score.
+
+**Option B.** Mettre le trait, le compte des tours, l'équipe qui vient d'encaisser
+et le résultat de la partie dans Monde, avec une fonction FinDuTour() que l'écran
+appelle quand tout s'est arrêté.
+
+**Choix.** Option B.
+
+**Raison.** Le sujet impose que deux machines s'arrêtent exactement au même moment :
+c'est pour cela que la durée se compte en tours et non en minutes. Si le compte des
+tours vivait dans l'écran, chaque machine le tiendrait séparément et l'empreinte de
+l'état ne pourrait pas détecter un désaccord. Avec l'option B, le trait, les tours
+et le résultat font partie de l'empreinte, donc deux machines qui divergent sur
+« à qui le tour » sont repérées comme elles le seraient pour une position. De plus,
+la décision 4 demande de vérifier à la réception qu'une pichenette vient de
+l'équipe qui a le trait : cette vérification a besoin du trait dans la logique,
+que le réseau peut lire sans toucher à l'écran. Enfin, tout ce qui est dans Monde
+se teste sans fenêtre : les tests de victoire, d'égalité et de rengagement tournent
+en console. Après un but, c'est l'équipe qui a encaissé qui rengage : la fonction
+retient l'équipe qui a encaissé pendant le tour, et passe le trait à cette équipe
+à la fin du tour au lieu de le donner à l'adversaire. Le but est contrôlé une seule
+fois par pas, après tous les chocs, pour qu'il ne soit jamais compté deux fois.
+**Limite.** C'est l'écran (et plus tard la partie en réseau) qui doit penser à
+appeler FinDuTour() quand tout s'est arrêté : si on l'oublie, le tour ne passe
+pas. Le test de FinDuTour() protège la règle, mais pas l'appel lui-même ; il faudra
+le vérifier aussi dans la partie en réseau.

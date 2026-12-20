@@ -152,7 +152,7 @@ tours joués, l'équipe qui vient d'encaisser et le résultat de la partie.
 | Machine | Chaîne de compilation | Résultat du test | Date |
 |---|---|---|---|
 | Albert : Intel Core i3-1115G4, Windows | clang-mingw, Debug puis Release (./tests/lancer_tests.sh) | OK (code de sortie 0) dans les deux | 19 décembre 2026 |
-| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ et clang++ | à confirmer sur main (ea3a288 ou plus récent) | - |
+| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ 11.4.0 et clang++ 14.0.0, Debug puis Release | OK (code de sortie 0) dans les quatre configurations sur main (6ed007c) | 20 décembre 2026 |
 
 Limites : les deux processeurs sont de la famille x86-64 ; le test prouve donc
 l'accord entre ces machines, pas encore avec un autre type de processeur.
@@ -216,3 +216,65 @@ attribuer les images lentes à un son, à un but, au démarrage ou à autre chos
 n'est pas comparé au son coupé : son coût n'est donc pas isolé. À refaire en semaine 4
 avec trois phases chronométrées (immobile, jeu avec son, jeu sans son), en notant l'heure
 de chaque phase, la configuration et l'alimentation.
+
+
+## Mesures de Yann (semaine 3, 20 décembre 2026)
+
+État du dépôt mesuré : `main` au commit `6ed007c` (20 décembre 2026), qui inclut les
+7 suites de tests (`TestFixe`, `TestMonde`, `TestMaths`, `TestCollisions`, `TestButs`,
+`TestEvenements` et `TestReseau`) ainsi que les 6 sons de `ressources/`.
+Machine : Intel Core i7-1065G7 (4 cœurs, 8 threads), 15,8 Go hôte Windows 11, WSL2
+Ubuntu 22.04.5 LTS (7,6 Go alloués, WSLg actif), `g++ 11.4.0`, `clang++ 14.0.0`,
+kit Canvas du 2026-10-13 07:59 et bibliothèques Debug-Linux de Nkentseu (`039421b1`).
+
+### Tests de `regles/` et `reseau/` (7 suites, semaine 3)
+
+| Mesure | Valeur | Méthode | Date |
+|---|---|---|---|
+| Construction de TestRegles (g++ 11.4.0, `-std=c++17 -g -O0 -Wall`) | 2,18 s | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Exécution de TestRegles (Debug g++) | 0,02 s (code de sortie 0) | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Construction de TestRegles (g++ 11.4.0, `-std=c++17 -O2 -DNDEBUG -Wall`) | 3,88 s | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Exécution de TestRegles (Release g++) | 0,00 s (code de sortie 0) | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Construction de TestRegles (clang++ 14.0.0, `-std=c++17 -g -O0 -Wall`) | 1,75 s | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Exécution de TestRegles (Debug clang++) | 0,01 s (code de sortie 0) | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Construction de TestRegles (clang++ 14.0.0, `-std=c++17 -O2 -DNDEBUG -Wall`) | 3,31 s | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Exécution de TestRegles (Release clang++) | 0,00 s (code de sortie 0) | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+| Construction de Jeu S3 (clang++ 14.0.0, Debug-Linux Nkentseu `039421b1`) | 5,85 s | `/usr/bin/time` sous Ubuntu WSL2 | 20 décembre 2026 |
+
+Déterminisme : les 4 exécutions (Debug et Release, `g++` et `clang++`) sortent toutes
+avec le code `0` sans avertissement et confirment l'empreinte de référence de la
+semaine 3 (`15425231169446512593` dans `tests/test_monde.cpp:85`) sur le processeur
+Intel Core i7-1065G7.
+
+### Temps d'image sur la machine de Yann (semaine 3)
+
+Méthode : même instrumentation dans `ecran/Jeu.cpp` (fenêtres de 5 s après 60 images
+ignorées, relevées dans `logs/app.log` le 20 décembre 2026 entre 23 h 48 min 26 s et
+23 h 48 min 51 s). Fenêtre `960 x 640` sous WSLg, OpenGL 4.5 logiciel Mesa `llvmpipe`
+(LLVM 15.0.7), planche `ressources/halo.png` chargée (`768 x 96`), police `DroidSans`
+chargée. Note audio : sous WSL2, la ligne `[son] le moteur audio n'a pas pu demarrer :
+jeu sans son` apparaît au lancement ; le jeu tourne proprement sans planter mais sans
+sortie audio active.
+
+| Série | Situation | Fenêtres de 5 s | Moyenne (des 5 s) | Pire cas |
+|---|---|---|---|---|
+| Debug Linux WSLg S3 | fenêtre ouverte, sans interaction, sans son (1 604 images en 30 s) | 6 | 16 917 à 22 471 us (19 018 us en moyenne) | 45 651 us |
+
+Détail des 6 fenêtres mesurées dans `logs/app.log` :
+- 296 images : moyenne 16 922 us, pire 23 819 us
+- 279 images : moyenne 17 957 us, pire 36 964 us
+- 296 images : moyenne 16 917 us, pire 26 144 us
+- 285 images : moyenne 17 611 us, pire 43 261 us
+- 223 images : moyenne 22 471 us, pire 37 563 us
+- 225 images : moyenne 22 232 us, pire 45 651 us
+
+Lecture : sur les 4 premières fenêtres, le jeu tient entre 55,8 et 59,2 images par
+seconde (16,9 à 18,0 ms en moyenne), puis descend à environ 44,8 images par seconde
+(22,3 ms) sur les 2 dernières fenêtres, avec un pire cas de 45,7 ms. Par rapport à la
+semaine 2 sur la même machine (`20 814 us` de moyenne, pire cas `66 186 us`), la
+cadence reste du même ordre sous rendu logiciel Debug.
+
+Limites : cette mesure donne l'intervalle entre deux images (et non le temps pur de
+calcul et de dessin), en Debug logiciel (`llvmpipe`), fenêtre immobile et sans moteur
+audio démarré sous WSL2 ; elle ne mesure donc ni le coût du son actif ni celui des
+pichenettes en cours de partie.

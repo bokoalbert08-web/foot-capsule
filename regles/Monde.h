@@ -16,7 +16,6 @@ namespace foot {
         Fixe y;
     };
 
-    enum class Genre : int32 { Capsule = 0, Ballon = 1, But = 2 };
 
     // Issue de la partie : tant qu'elle vaut EnCours, on joue.
     enum class Resultat : int32 { EnCours = 0, Victoire0 = 1, Victoire1 = 2, Nul = 3 };
@@ -32,10 +31,9 @@ namespace foot {
 
     constexpr int32 MAX_EVENEMENTS = 32;
 
-    // Famille d'objets : tous ont un identifiant, un genre, une position et une vitesse.
+    // Famille d'objets : tous ont un identifiant, une position et une vitesse.
     struct Objet {
         int32 id = 0;
-        Genre genre = Genre::Capsule;
         Vec2 pos;
         Vec2 vit;   // en unités par seconde
         Vec2 depart;   // position de départ, retrouvée après chaque but (rengagement)
@@ -43,16 +41,13 @@ namespace foot {
 
     struct Capsule : Objet {
         int32 equipe = 0;   // 0 ou 1
-        Capsule() { genre = Genre::Capsule; }
     };
 
     struct Ballon : Objet {
-        Ballon() { genre = Genre::Ballon; }
     };
 
     struct But : Objet {
         int32 equipe = 0;   // l'équipe qui défend ce but
-        But() { genre = Genre::But; }
     };
 
     constexpr int32 MAX_CAPSULES = 10;

@@ -5,8 +5,7 @@
 **Objet** contient ce qui est commun à tout ce qui est dans le monde : `id` (numéro
 d'identification, mélangé dans l'empreinte), `pos` (position), `vit` (vitesse, en unités
 par seconde) et `depart` (la position de départ de cet objet, retrouvée après un but).
-`genre` est un champ prévu pour les collisions ; aujourd'hui il n'est lu nulle part
-(à retirer ou à justifier).
+Le champ `genre` a été retiré le 20 décembre : il n'était lu nulle part, car Monde distingue déjà les objets par leur tableau (capsules, ballon, buts).
 
 **Capsule, Ballon, But** héritent d'Objet : ils forment une famille, donc les mêmes
 fonctions marchent pour tous sans être réécrites (`AvancerObjet`, `ResoudreChoc`,

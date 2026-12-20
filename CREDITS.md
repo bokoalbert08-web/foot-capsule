@@ -105,3 +105,8 @@ et Release ont été réalisées sur la machine de Yann.
   et ecran/Jeu.cpp (branchement du trait, des buts et de l'affichage du résultat) :
   écrits avec l'aide de Claude (Anthropic), puis lancés et vérifiés par Albert
   (tests en Debug et Release, essai dans la fenêtre).
+
+- regles/Monde.h (événements des chocs, du bord et du but), tests/test_evenements.cpp,
+  ecran/Jeu.h et ecran/Jeu.cpp (son) : branchement des sons de Yann avec NKAudio,
+  musique en boucle et bouton « Son », écrits avec l'aide de Claude (Anthropic), puis
+  lancés et vérifiés par Albert (tests en Debug et Release, essai dans la fenêtre).

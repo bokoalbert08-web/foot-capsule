@@ -5,6 +5,7 @@
 
 #include "NKCanvas/App/NkCanvasGuiApp.h"
 #include "NKEvent/NkPointerEvent.h"
+#include "NKAudio/NkAudio.h"
 #include "Monde.h"
 
 namespace foot {
@@ -12,6 +13,7 @@ namespace foot {
     class Jeu : public nkentseu::renderer::NkCanvasGuiApp {
     public:
         Jeu();
+        ~Jeu();
 
     protected:
         void OnTick(nkentseu::float32 deltaTime) override;
@@ -25,6 +27,12 @@ namespace foot {
 
         // Mesure du temps d'image (durée entre deux images), affichée dans la console.
         void Mesurer(float32 deltaTime);
+
+        // Les sons : chargés au démarrage, joués d'après les événements de la logique.
+        void ChargerSons();
+        void Jouer(int32 numero, float32 volume);
+        void JouerEvenements();
+        void BasculerSon();
 
         Monde mMonde;
 
@@ -53,6 +61,21 @@ namespace foot {
         float32 mMesSomme = 0.0f;
         float32 mMesPire = 0.0f;
         float32 mMesFenetre = 0.0f;
+
+        // Les sons de Yann (5 bruitages) et la musique ; le moteur audio vient du kit.
+        audio::AudioSample mSons[5];
+        audio::AudioSample mMusique;
+        audio::AudioHandle mMusiqueHandle;
+        bool mAudioPret = false;
+        bool mAudioInitParNous = false;
+        bool mSonCoupe = false;
+        float32 mVolumeSon = 1.0f;
+
+        // Le bouton « Son » : son rectangle en pixels, recalculé à chaque dessin.
+        float32 mBtnX = 0.0f;
+        float32 mBtnY = 0.0f;
+        float32 mBtnL = 0.0f;
+        float32 mBtnH = 0.0f;
     };
 
 }

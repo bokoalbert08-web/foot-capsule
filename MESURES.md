@@ -156,3 +156,63 @@ tours joués, l'équipe qui vient d'encaisser et le résultat de la partie.
 
 Limites : les deux processeurs sont de la famille x86-64 ; le test prouve donc
 l'accord entre ces machines, pas encore avec un autre type de processeur.
+
+## Temps d'image avec le son actif, série globale du 20 décembre (semaine 3)
+
+Même méthode que ci-dessus (journal logs/app.log, fenêtres de 5 s, 60 premières images
+ignorées). Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11, écran à 60 Hz.
+Date : 20 décembre 2026, de 17 h 00 à 17 h 02, relevée dans
+logs/app_2026-12-20_165957_15564.log. Le son était actif : la ligne « [son] 6 fichiers
+charges sur 6 » apparaît à 16 h 59 min 58 s.
+
+| Série | Fenêtres de 5 s | Moyenne (des 5 s) | Pire cas |
+|---|---|---|---|
+| Son actif, série globale (configuration non notée sur le moment) | 31 (155 s, 9 280 images) | 16 603 à 16 850 us (16 732 us en moyenne), soit 297 à 302 images par fenêtre | 50 141 us (une image) ; médiane des pires cas : 18 106 us |
+
+Images lentes : 6 fenêtres sur 31 contiennent une image isolée au-dessus de 20 ms :
+50 141 us (17 h 00 min 09 s), 30 359 us (17 h 00 min 19 s), 27 724 us (17 h 01 min 04 s),
+25 102 us (17 h 00 min 04 s), 21 101 us (17 h 01 min 09 s) et 20 697 us (17 h 02 min 29 s).
+
+Lecture : pendant les 155 secondes, avec le son actif, le jeu reste à environ 60 images
+par seconde et aucune fenêtre ne montre de baisse prolongée de la cadence. Les images
+lentes sont isolées et n'ont pas d'effet visible sur la moyenne de leur fenêtre. À titre
+indicatif, la moyenne (16 732 us) est proche de celle du Release n°2 (16 782 us), mais
+les deux séries ne sont pas strictement comparables puisque la configuration de celle-ci
+n'a pas été notée.
+
+Limites : la configuration (Debug ou Release), l'alimentation de l'ordinateur et les
+actions faites pendant la mesure n'ont pas été notées sur le moment, donc on ne peut pas
+attribuer les images lentes à un son, à un but, au démarrage ou à autre chose. Le son
+n'est pas comparé au son coupé : son coût n'est donc pas isolé. À refaire en semaine 4
+avec trois phases chronométrées (immobile, jeu avec son, jeu sans son), en notant l'heure
+de chaque phase, la configuration et l'alimentation.
+
+## Temps d'image avec le son actif, série globale du 20 décembre (semaine 3)
+
+Même méthode que ci-dessus (journal logs/app.log, fenêtres de 5 s, 60 premières images
+ignorées). Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11, écran à 60 Hz.
+Date : 20 décembre 2026, de 17 h 00 à 17 h 02, relevée dans
+logs/app_2026-12-20_165957_15564.log. Le son était actif : la ligne « [son] 6 fichiers
+charges sur 6 » apparaît à 16 h 59 min 58 s.
+
+| Série | Fenêtres de 5 s | Moyenne (des 5 s) | Pire cas |
+|---|---|---|---|
+| Son actif, série globale (configuration non notée sur le moment) | 31 (155 s, 9 280 images) | 16 603 à 16 850 us (16 732 us en moyenne), soit 297 à 302 images par fenêtre | 50 141 us (une image) ; médiane des pires cas : 18 106 us |
+
+Images lentes : 6 fenêtres sur 31 contiennent une image isolée au-dessus de 20 ms :
+50 141 us (17 h 00 min 09 s), 30 359 us (17 h 00 min 19 s), 27 724 us (17 h 01 min 04 s),
+25 102 us (17 h 00 min 04 s), 21 101 us (17 h 01 min 09 s) et 20 697 us (17 h 02 min 29 s).
+
+Lecture : pendant les 155 secondes, avec le son actif, le jeu reste à environ 60 images
+par seconde et aucune fenêtre ne montre de baisse prolongée de la cadence. Les images
+lentes sont isolées et n'ont pas d'effet visible sur la moyenne de leur fenêtre. À titre
+indicatif, la moyenne (16 732 us) est proche de celle du Release n°2 (16 782 us), mais
+les deux séries ne sont pas strictement comparables puisque la configuration de celle-ci
+n'a pas été notée.
+
+Limites : la configuration (Debug ou Release), l'alimentation de l'ordinateur et les
+actions faites pendant la mesure n'ont pas été notées sur le moment, donc on ne peut pas
+attribuer les images lentes à un son, à un but, au démarrage ou à autre chose. Le son
+n'est pas comparé au son coupé : son coût n'est donc pas isolé. À refaire en semaine 4
+avec trois phases chronométrées (immobile, jeu avec son, jeu sans son), en notant l'heure
+de chaque phase, la configuration et l'alimentation.

@@ -21,6 +21,17 @@ namespace foot {
     // Issue de la partie : tant qu'elle vaut EnCours, on joue.
     enum class Resultat : int32 { EnCours = 0, Victoire0 = 1, Victoire1 = 2, Nul = 3 };
 
+    // Ce qui s'est passé pendant un pas, pour que l'écran puisse jouer un son.
+    // La logique ne joue jamais de son : elle note seulement l'événement et sa force.
+    enum class TypeEvenement : int32 { ChocCapsules = 0, ChocBallon = 1, ChocBord = 2, But = 3 };
+
+    struct Evenement {
+        TypeEvenement type = TypeEvenement::ChocCapsules;
+        int32 intensite = 0;   // vitesse de l'impact, en unités par seconde (0 pour un but)
+    };
+
+    constexpr int32 MAX_EVENEMENTS = 32;
+
     // Famille d'objets : tous ont un identifiant, un genre, une position et une vitesse.
     struct Objet {
         int32 id = 0;
@@ -69,6 +80,20 @@ namespace foot {
         int32 toursParEquipe = 10;
         int32 encaisseur = -1;   // équipe qui vient d'encaisser pendant ce tour, -1 sinon
         Resultat resultat = Resultat::EnCours;
+
+        // Les événements du ou des derniers pas. L'écran les lit puis appelle ViderEvenements().
+        // Ils ne font pas partie de l'empreinte : ils se déduisent de l'état, ils ne le décident pas.
+        Evenement evenements[MAX_EVENEMENTS];
+        int32 nbEvenements = 0;
+
+        void ViderEvenements() { nbEvenements = 0; }
+
+        void Signaler(TypeEvenement type, int32 intensite) {
+            if (nbEvenements >= MAX_EVENEMENTS) return;   // tableau plein : on perd les plus récents
+            evenements[nbEvenements].type = type;
+            evenements[nbEvenements].intensite = intensite;
+            ++nbEvenements;
+        }
 
         static int32 ButsPourGagner() { return 5; }
         // Demi-ouverture de la cage : le but va de (y du but - 80) à (y du but + 80), soit 160 en tout.
@@ -161,10 +186,10 @@ namespace foot {
             const Fixe zero = Fixe::DepuisEntier(0);
             const bool passeParBut = peutMarquer && ButTraverse(o.pos) >= 0;
             if (!passeParBut) {
-                if (o.pos.x < zero) { o.pos.x = zero; o.vit.x = -o.vit.x; }
-                if (o.pos.x > largeur) { o.pos.x = largeur; o.vit.x = -o.vit.x; }
-                if (o.pos.y < zero) { o.pos.y = zero; o.vit.y = -o.vit.y; }
-                if (o.pos.y > hauteur) { o.pos.y = hauteur; o.vit.y = -o.vit.y; }
+                if (o.pos.x < zero) { o.pos.x = zero; Signaler(TypeEvenement::ChocBord, AbsFixe(o.vit.x).VersEntier()); o.vit.x = -o.vit.x; }
+                if (o.pos.x > largeur) { o.pos.x = largeur; Signaler(TypeEvenement::ChocBord, AbsFixe(o.vit.x).VersEntier()); o.vit.x = -o.vit.x; }
+                if (o.pos.y < zero) { o.pos.y = zero; Signaler(TypeEvenement::ChocBord, AbsFixe(o.vit.y).VersEntier()); o.vit.y = -o.vit.y; }
+                if (o.pos.y > hauteur) { o.pos.y = hauteur; Signaler(TypeEvenement::ChocBord, AbsFixe(o.vit.y).VersEntier()); o.vit.y = -o.vit.y; }
             }
 
             o.vit.x = o.vit.x * Frottement();
@@ -179,7 +204,8 @@ namespace foot {
         // Le choc entre deux objets ronds a et b. Ne fait rien s'ils ne se touchent pas.
         // 1. On les écarte le long de la ligne qui joint leurs centres (le plus léger recule le plus).
         // 2. S'ils se rapprochent, on échange de la vitesse le long de cette ligne (choc élastique amorti).
-        void ResoudreChoc(Objet& a, Fixe rayonA, Fixe invMasseA, Objet& b, Fixe rayonB, Fixe invMasseB) {
+        void ResoudreChoc(Objet& a, Fixe rayonA, Fixe invMasseA, Objet& b, Fixe rayonB, Fixe invMasseB,
+                          TypeEvenement typeChoc = TypeEvenement::ChocCapsules) {
             const Fixe dx = b.pos.x - a.pos.x;
             const Fixe dy = b.pos.y - a.pos.y;
             const Fixe d = DistanceFixe(dx, dy);
@@ -204,6 +230,7 @@ namespace foot {
             // 2. Vitesse : on ne change rien s'ils s'éloignent déjà.
             const Fixe vrel = (a.vit.x - b.vit.x) * nx + (a.vit.y - b.vit.y) * ny;
             if (vrel.raw <= 0) return;
+            Signaler(typeChoc, vrel.VersEntier());   // un vrai impact : on le signale à l'écran
             const Fixe impulsion = (vrel * (Fixe::DepuisEntier(1) + Restitution())) / invSomme;
             a.vit.x = a.vit.x - nx * (impulsion * invMasseA);
             a.vit.y = a.vit.y - ny * (impulsion * invMasseA);
@@ -220,12 +247,12 @@ namespace foot {
             for (int32 i = 0; i < nbCapsules; ++i) {
                 for (int32 k = i + 1; k < nbCapsules; ++k) {
                     ResoudreChoc(capsules[i], RayonCapsule(), InvMasseCapsule(),
-                                 capsules[k], RayonCapsule(), InvMasseCapsule());
+                                 capsules[k], RayonCapsule(), InvMasseCapsule(), TypeEvenement::ChocCapsules);
                 }
             }
             for (int32 i = 0; i < nbCapsules; ++i) {
                 ResoudreChoc(capsules[i], RayonCapsule(), InvMasseCapsule(),
-                             ballon, RayonBallon(), InvMasseBallon());
+                             ballon, RayonBallon(), InvMasseBallon(), TypeEvenement::ChocBallon);
             }
             // Un seul contrôle de but par pas, après tous les chocs : un but ne peut pas être compté deux fois.
             const int32 iBut = ButTraverse(ballon.pos);
@@ -249,6 +276,7 @@ namespace foot {
             const int32 perdant = buts[iBut].equipe;   // l'équipe qui défendait ce but
             const int32 gagnant = 1 - perdant;
             ++score[gagnant];
+            Signaler(TypeEvenement::But, 0);
             RemettreEnPlace();
             encaisseur = perdant;
             if (score[gagnant] >= ButsPourGagner()) {

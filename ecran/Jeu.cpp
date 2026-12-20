@@ -29,6 +29,17 @@ namespace foot {
         constexpr uint32 kHaloTexId = 7001u;      // identifiant de l'image (jamais 0)
         constexpr int32 kHaloImages = 8;
         constexpr float32 kHaloCadence = 12.0f;   // images de l'animation par seconde
+
+        // Les sons (fichiers de ressources/). Les numéros suivent l'ordre du tableau.
+        enum NumeroSon { kSonBut = 0, kSonChocCapsules = 1, kSonChocBallon = 2, kSonChocBord = 3, kSonInterface = 4, kNbSons = 5 };
+        constexpr const char *kFichiersSons[kNbSons] = {
+            "ressources/but.wav", "ressources/choc_capsules.wav", "ressources/choc_ballon.wav",
+            "ressources/choc_bord.wav", "ressources/interface.wav"};
+        constexpr const char *kFichierMusique = "ressources/musique.wav";
+        constexpr int32 kSeuilSon = 40;             // en dessous de 40 unités/s, un impact ne fait pas de bruit
+        constexpr float32 kIntensiteMax = 600.0f;   // à 600 unités/s et plus, volume maximal
+        constexpr float32 kVolumeMusique = 0.4f;
+        static_assert(kNbSons == 5, "Jeu.h attend 5 bruitages");
     }
 
     Jeu::Jeu() {
@@ -51,6 +62,93 @@ namespace foot {
         mMonde.AjouterBut(13, 1, 800, 250);
     }
 
+    Jeu::~Jeu() {
+        if (!mAudioPret) return;
+        audio::AudioEngine &moteur = audio::AudioEngine::Instance();
+        moteur.StopAll();
+        for (int32 i = 0; i < kNbSons; ++i) {
+            if (mSons[i].IsValid()) audio::AudioLoader::Free(mSons[i]);
+        }
+        if (mMusique.IsValid()) audio::AudioLoader::Free(mMusique);
+        if (mAudioInitParNous) moteur.Shutdown();
+    }
+
+    // --- Le son : le moteur du kit, les fichiers de ressources/, la musique en boucle ---
+    void Jeu::ChargerSons() {
+        audio::AudioEngine &moteur = audio::AudioEngine::Instance();
+        if (!moteur.IsInitialized()) {
+            audio::AudioEngineConfig cfg;
+            if (!moteur.Initialize(cfg)) {
+                // Le jeu continue sans son : un son manquant ne doit pas empêcher de jouer.
+                logger.Error("[son] le moteur audio n'a pas pu demarrer : jeu sans son");
+                return;
+            }
+            mAudioInitParNous = true;
+        }
+        mAudioPret = true;
+        moteur.SetMasterVolume(mSonCoupe ? 0.0f : mVolumeSon);
+
+        int32 charges = 0;
+        for (int32 i = 0; i < kNbSons; ++i) {
+            mSons[i] = audio::AudioLoader::Load(kFichiersSons[i]);
+            if (mSons[i].IsValid()) {
+                ++charges;
+            } else {
+                logger.Error("[son] bruitage numero {0} non charge", i);
+            }
+        }
+
+        mMusique = audio::AudioLoader::Load(kFichierMusique);
+        if (mMusique.IsValid()) {
+            audio::VoiceParams musique;
+            musique.looping = true;
+            musique.volume = kVolumeMusique;
+            musique.bus = "Music";
+            mMusiqueHandle = moteur.Play(mMusique, musique);
+            ++charges;
+        } else {
+            logger.Error("[son] musique non chargee");
+        }
+        logger.Info("[son] {0} fichiers charges sur {1}", charges, kNbSons + 1);
+    }
+
+    void Jeu::Jouer(int32 numero, float32 volume) {
+        if (!mAudioPret || mSonCoupe) return;
+        if (numero < 0 || numero >= kNbSons || !mSons[numero].IsValid()) return;
+        audio::VoiceParams params;
+        params.volume = volume;
+        audio::AudioEngine::Instance().Play(mSons[numero], params);
+    }
+
+    // La logique note ce qui se passe (Monde::evenements) ; l'écran en fait des sons, puis vide la liste.
+    void Jeu::JouerEvenements() {
+        for (int32 i = 0; i < mMonde.nbEvenements; ++i) {
+            const Evenement &ev = mMonde.evenements[i];
+            if (ev.type == TypeEvenement::But) {
+                Jouer(kSonBut, 1.0f);
+                continue;
+            }
+            if (ev.intensite < kSeuilSon) continue;   // un impact très faible ne fait pas de bruit
+            float32 volume = static_cast<float32>(ev.intensite) / kIntensiteMax;
+            if (volume > 1.0f) volume = 1.0f;
+            if (volume < 0.2f) volume = 0.2f;
+            int32 numero = kSonChocBord;
+            if (ev.type == TypeEvenement::ChocCapsules) numero = kSonChocCapsules;
+            if (ev.type == TypeEvenement::ChocBallon) numero = kSonChocBallon;
+            Jouer(numero, volume);
+        }
+        mMonde.ViderEvenements();
+    }
+
+    void Jeu::BasculerSon() {
+        mSonCoupe = !mSonCoupe;
+        if (mAudioPret) {
+            audio::AudioEngine::Instance().SetMasterVolume(mSonCoupe ? 0.0f : mVolumeSon);
+        }
+        logger.Info("[son] coupure : {0}", mSonCoupe ? 1 : 0);
+        if (!mSonCoupe) Jouer(kSonInterface, 0.6f);   // petit clic quand le son revient
+    }
+
     // --- Au démarrage : on charge la planche du halo et on l'envoie à l'écran ---
     bool Jeu::OnGuiInit() {
         NkImage planche;
@@ -63,6 +161,7 @@ namespace foot {
             // Le jeu continue sans animation : un halo manquant ne doit pas l'empêcher de démarrer.
             logger.Error("[halo] ressources/halo.png n'a pas pu etre chargee : jeu sans animation");
         }
+        ChargerSons();
         return true;
     }
 
@@ -108,6 +207,7 @@ namespace foot {
 
         while (mAccu >= kPasTemps) {
             mMonde.Pas();
+            JouerEvenements();
             mAccu -= kPasTemps;
             if (mMonde.TousArretes()) {
                 mEnMouvement = false;
@@ -141,6 +241,13 @@ namespace foot {
     }
 
     bool Jeu::OnPointer(const NkPointer &p) {
+        // Le bouton « Son » répond à tout moment, même pendant le mouvement ou après la fin de partie.
+        if (p.phase == NkPointerPhase::NK_POINTER_DOWN && mBtnL > 0.0f &&
+            p.x >= mBtnX && p.x <= mBtnX + mBtnL && p.y >= mBtnY && p.y <= mBtnY + mBtnH) {
+            BasculerSon();
+            return true;
+        }
+
         if (mEch <= 0.0f || mEnMouvement || mMonde.Terminee()) return false;   // rien à viser avant le premier dessin ni pendant le mouvement
 
         // Pixels de la fenêtre -> unités du monde.
@@ -278,6 +385,16 @@ namespace foot {
             dl.AddRectFilled(nkgui::NkRect{xMsg - 14.0f, yMsg - 8.0f, lMsg + 28.0f, 40.0f}, kFond);
             renderer::NkTexte(dl, police, xMsg, yMsg, message, kLigne);
         }
+
+        // Le bouton « Son », en haut à droite : un clic coupe ou remet le son.
+        mBtnL = 120.0f;
+        mBtnH = 22.0f;
+        mBtnX = ox + lm * e - mBtnL;
+        mBtnY = 2.0f;
+        dl.AddRectFilled(nkgui::NkRect{mBtnX, mBtnY, mBtnL, mBtnH}, kTerrain);
+        dl.AddRect(nkgui::NkRect{mBtnX, mBtnY, mBtnL, mBtnH}, kLigne, 2.0f);
+        renderer::NkTexte(dl, police, mBtnX + 10.0f, mBtnY + 1.0f,
+                          !mAudioPret ? "Son : absent" : (mSonCoupe ? "Son : coupé" : "Son : oui"), kLigne);
 
         // Le halo pulse autour des capsules de l'équipe qui joue, tant que rien ne bouge.
         if (mHaloPret && !mEnMouvement) {

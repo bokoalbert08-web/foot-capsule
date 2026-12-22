@@ -110,3 +110,8 @@ et Release ont été réalisées sur la machine de Yann.
   ecran/Jeu.h et ecran/Jeu.cpp (son) : branchement des sons de Yann avec NKAudio,
   musique en boucle et bouton « Son », écrits avec l'aide de Claude (Anthropic), puis
   lancés et vérifiés par Albert (tests en Debug et Release, essai dans la fenêtre).
+
+- tests/test_copies.cpp (semaine 4) : écrit avec l'aide de Claude (Anthropic) ; la suite de
+  12 tirs a été trouvée par un petit programme de recherche, puis lancée et vérifiée par
+  Albert (tests en Debug et Release). MESURES.md (section sur les deux copies) : rédigée avec
+  l'aide de Claude, chiffres relevés par Albert sur sa machine.

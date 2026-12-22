@@ -216,3 +216,27 @@ attribuer les images lentes à un son, à un but, au démarrage ou à autre chos
 n'est pas comparé au son coupé : son coût n'est donc pas isolé. À refaire en semaine 4
 avec trois phases chronométrées (immobile, jeu avec son, jeu sans son), en notant l'heure
 de chaque phase, la configuration et l'alimentation.
+
+## Deux copies de la logique : empreinte de référence gardée (semaine 4)
+
+Le test tests/test_copies.cpp joue 12 tirs sur deux copies de Monde construites séparément,
+avec les mêmes entrées (même position de départ que le jeu, tirs de 750 unités par seconde
+au plus). Il compare l'empreinte avant le tir, après chaque pas et après la fin de chaque
+tour. Le scénario fait jouer des chocs capsule/capsule, des chocs capsule/ballon, des
+rebonds sur les bords, un but (au 8e tir) et 12 tours ; le test vérifie qu'il contient bien
+tout cela.
+
+Empreinte de référence gardée : **5766137111498823020** (état après les 12 tirs, 2 894 pas).
+Je garde celle-ci comme référence principale parce qu'elle passe par tout ce que la logique
+sait faire. Le test de 10 pas (15425231169446512593, tests/test_monde.cpp) reste comme test
+rapide de première vérification.
+
+| Machine | Chaîne de compilation | Résultat du test | Date |
+|---|---|---|---|
+| Albert : Intel Core i3-1115G4, Windows | clang-mingw, Debug puis Release (./tests/lancer_tests.sh) | OK (code de sortie 0) dans les deux | 21 décembre 2026 |
+| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ et clang++ | à confirmer sur main à jour | - |
+
+Limites : les deux processeurs sont de la famille x86-64 ; le test prouve l'accord entre ces
+machines, pas encore avec un autre type de processeur. Un but remet tout à la position de
+départ : la fin de la partie ne dépend donc plus de ce qui s'est passé avant le but, ce
+qui explique que le test de sensibilité change le dernier tir et non le premier.

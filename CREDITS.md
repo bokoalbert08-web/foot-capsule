@@ -115,3 +115,7 @@ et Release ont été réalisées sur la machine de Yann.
   12 tirs a été trouvée par un petit programme de recherche, puis lancée et vérifiée par
   Albert (tests en Debug et Release). MESURES.md (section sur les deux copies) : rédigée avec
   l'aide de Claude, chiffres relevés par Albert sur sa machine.
+
+- regles/Sauvegarde.h et tests/test_sauvegarde.cpp (semaine 4) : écrits avec l'aide de Claude
+  (Anthropic) à partir de FORMAT.md et de la décision 7, puis lancés et vérifiés par Albert
+  (tests en Debug et Release). Le codage des octets vient de reseau/Message.h, écrit par Yann.

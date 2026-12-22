@@ -9,6 +9,7 @@ int TestButs();
 int TestEvenements();
 int TestReseau();
 int TestCopies();
+int TestSauvegarde();
 
 int main() {
     int echecs = 0;
@@ -20,5 +21,6 @@ int main() {
     echecs += TestEvenements();
     echecs += TestReseau();
     echecs += TestCopies();
+    echecs += TestSauvegarde();
     return echecs;
 }

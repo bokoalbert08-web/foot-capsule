@@ -152,3 +152,48 @@ fois par pas, après tous les chocs, pour qu'il ne soit jamais compté deux fois
 appeler FinDuTour() quand tout s'est arrêté : si on l'oublie, le tour ne passe
 pas. Le test de FinDuTour() protège la règle, mais pas l'appel lui-même ; il faudra
 le vérifier aussi dans la partie en réseau.
+
+## Décision 7 (S4) : que contient une sauvegarde et comment l'écrire
+
+**Problème.** Une partie doit pouvoir reprendre après une fermeture brutale du jeu, en ne
+perdant que les dernières secondes. Il faut décider : (1) ce qu'on enregistre, (2) avec
+quel codage des octets, (3) comment on écrit le fichier sur le disque.
+
+**Options pour ce qu'on enregistre.**
+A. L'état complet : positions et vitesses des capsules et du ballon, scores, trait, tours,
+résultat, étape.
+B. Seulement les tirs joués depuis le début, qu'on rejoue au chargement.
+
+**Options pour le codage.**
+C. Réutiliser les fonctions de reseau/Message.h écrites par Yann (octets en petit-boutiste,
+somme de contrôle FNV-1a 32 bits).
+D. Écrire un codage à part pour la sauvegarde.
+
+**Options pour l'écriture.**
+E. Écrire les octets dans un fichier temporaire, puis le renommer pour remplacer l'ancien.
+F. Écrire directement dans le fichier de sauvegarde.
+
+**Choix.** A, C et E.
+
+**Raison.** (A) L'état complet se relit sans dépendre de la physique : si on la modifie plus
+tard, une ancienne sauvegarde se recharge quand même telle qu'elle était. Les tirs joués
+donneraient une autre partie. Pour ne rien oublier dans l'état, on enregistre aussi
+l'empreinte du moment, et au chargement on la recalcule : si elle diffère, le fichier est
+refusé. On enregistre aussi les positions de départ et les buts, car l'empreinte ne les
+couvre pas et la partie en a besoin pour rengager après un but ; un test reprend une
+partie chargée et vérifie qu'elle reste identique à l'originale. (C) Un seul codage à
+défendre dans le projet, déjà testé par les tests réseau, et il est indépendant de
+l'ordre des octets du processeur. Le fichier a le même en-tête que les messages réseau,
+avec un type (partie, réglages, meilleurs scores), donc les réglages et les meilleurs
+scores utiliseront la même enveloppe. (E) Si le jeu est arrêté au milieu de l'écriture,
+seul le fichier temporaire est abîmé : l'ancienne sauvegarde reste intacte, et on ne
+perd que ce qui s'est passé depuis. En écrivant directement, une coupure au mauvais
+moment laisserait un fichier à moitié écrit, donc inutilisable.
+
+**Limite.** La sauvegarde se fait à la fin de chaque tour, quand tout est à l'arrêt : une
+fermeture brutale en plein tir fait perdre ce tir. Le fichier fait 440 octets, de
+taille fixe, pour 10 capsules et 2 buts : changer ces nombres demanderait une nouvelle
+version du format. Le fichier utilise les fonctions de reseau/Message.h depuis regles/ :
+si on veut séparer les dossiers plus nettement, on déplacera ces fonctions d'octets dans
+un fichier commun. Enfin, le renommage remplace l'ancien fichier en une seule opération
+sur la plupart des systèmes ; c'est à vérifier dans NKFileSystem avant de s'y fier.

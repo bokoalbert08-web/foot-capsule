@@ -50,6 +50,25 @@ enregistrée.
 
 ## Écriture sur le disque
 
-Le jeu écrit les octets dans un fichier temporaire, puis le renomme pour remplacer
-l'ancienne sauvegarde : une coupure en cours d'écriture n'abîme que le fichier temporaire.
-L'emplacement et le nom du fichier seront fixés jeudi, en lisant NKFileSystem.
+Dossier : le dossier de données de l'utilisateur (sous Windows, %APPDATA%), sous-dossier
+FootMboa. Trois fichiers :
+
+| Fichier | Rôle |
+|---|---|
+| partie.tmp | la sauvegarde en cours d'écriture |
+| partie.sav | la dernière sauvegarde complète |
+| partie.bak | l'avant-dernière, gardée comme secours |
+
+Écriture (à la fin de chaque tour, quand tout est à l'arrêt) :
+1. écrire les 440 octets dans partie.tmp, vider les tampons, fermer ;
+2. si partie.sav existe : supprimer partie.bak, puis renommer partie.sav en partie.bak ;
+3. renommer partie.tmp en partie.sav.
+
+Lecture (au démarrage) : on essaie partie.tmp, puis partie.sav, puis partie.bak, et on prend
+le premier fichier qui passe toutes les vérifications ci-dessus. Un partie.tmp incomplet est
+refusé ; un partie.tmp complet (arrêt entre les étapes 2 et 3) est retrouvé.
+
+Une partie terminée n'est pas reprise : les fichiers sont supprimés.
+
+Le moteur (NkFile::Move) ne dit pas si un renommage écrase un fichier existant : le
+protocole n'en dépend pas, puisqu'on supprime ou déplace toujours la destination avant.

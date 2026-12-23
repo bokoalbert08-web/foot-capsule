@@ -34,6 +34,10 @@ namespace foot {
         void JouerEvenements();
         void BasculerSon();
 
+        // La sauvegarde : reprise au démarrage, enregistrement à la fin de chaque tour.
+        void ReprendrePartie();
+        void SauvegarderPartie();
+
         Monde mMonde;
 
         // Mise à l'échelle du terrain, recalculée à chaque dessin (monde -> pixels).

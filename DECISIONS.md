@@ -197,3 +197,11 @@ version du format. Le fichier utilise les fonctions de reseau/Message.h depuis r
 si on veut séparer les dossiers plus nettement, on déplacera ces fonctions d'octets dans
 un fichier commun. Enfin, le renommage remplace l'ancien fichier en une seule opération
 sur la plupart des systèmes ; c'est à vérifier dans NKFileSystem avant de s'y fier.
+
+**Précision de la décision 7, après lecture de NKFileSystem.** La documentation de
+NkFile::Move ne garantit pas qu'un renommage remplace un fichier existant. Le fichier
+temporaire est donc suivi d'un échange en deux déplacements (partie.sav devient
+partie.bak, puis partie.tmp devient partie.sav), et la lecture essaie les trois fichiers
+dans l'ordre. Un arrêt à n'importe quelle étape laisse toujours au moins une partie
+complète : c'est vérifié par une simulation d'arrêt à chaque étape. Flush vide les tampons
+du programme, ce qui protège d'un arrêt du jeu, mais pas forcément d'une coupure de courant.

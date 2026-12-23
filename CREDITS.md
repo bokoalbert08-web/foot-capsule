@@ -124,3 +124,7 @@ et Release ont été réalisées sur la machine de Yann.
   ecran/Jeu.cpp (semaine 4) : écrits avec l'aide de Claude (Anthropic), puis lancés et vérifiés
   par Albert (essai de fermeture brutale). La précision de DECISIONS.md et FORMAT.md : rédigée
   avec l'aide de Claude à partir de ce qu'Albert a vérifié.
+
+- MESURES.md (sections de la semaine 4 : copies de la logique, fermeture brutale et reprise,
+  coût de la sauvegarde) : rédigées avec l'aide de Claude (Anthropic) ; les chiffres viennent
+  des journaux logs/app_*.log relevés par Albert sur sa machine.

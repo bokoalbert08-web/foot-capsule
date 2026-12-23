@@ -240,3 +240,36 @@ Limites : les deux processeurs sont de la famille x86-64 ; le test prouve l'acco
 machines, pas encore avec un autre type de processeur. Un but remet tout à la position de
 départ : la fin de la partie ne dépend donc plus de ce qui s'est passé avant le but, ce
 qui explique que le test de sensibilité change le dernier tir et non le premier.
+
+## Fermeture brutale et reprise de la partie (semaine 4)
+
+Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11. Configuration : Debug, lancé avec
+jenga11 run Jeu. Date : 23 décembre 2026. Journaux : logs/app_*.log (lignes « [sauvegarde] »).
+
+Méthode : la partie est jouée jusqu'à plusieurs fins de tour (une sauvegarde est écrite à
+chaque fin de tour, quand tout est à l'arrêt), puis le jeu est arrêté de force avec
+taskkill /F /IM Jeu.exe, puis relancé.
+
+| Moment | Relevé |
+|---|---|
+| Avant l'arrêt, 11 h 37 min 33 s | sauvegarde de l'étape 259 |
+| Avant l'arrêt, 11 h 37 min 36 s | sauvegarde de l'étape 283 (la dernière) |
+| Dossier de données de l'utilisateur, FootMboa | partie.sav et partie.bak, 440 octets chacun, modifiés à 11 h 37 ; pas de partie.tmp |
+| Après le relancement, 11 h 39 min 46 s | « partie reprise : étape 283, score 1 - 0 » |
+| Ensuite, de 11 h 39 min 59 s à 11 h 41 min 48 s | 18 nouvelles sauvegardes sans erreur, de l'étape 566 à l'étape 4045 |
+
+Lecture : la partie reprend à l'étape de la dernière sauvegarde avant l'arrêt. Le jeu a ensuite
+continué normalement.
+
+Limites : le moment exact de l'arrêt (en plein tir ou entre deux tirs) et ce qui était affiché
+à l'écran avant l'arrêt n'ont pas été notés ; la reprise est donc prouvée par les journaux, pas
+par un relevé de l'écran. Un arrêt de force du programme ne dit rien d'une coupure de courant :
+Flush vide les tampons du programme, mais le système peut garder les données en mémoire. Un
+arrêt en plein tir fait perdre ce tir. Essai à refaire sur la machine de livraison en semaine 6.
+
+### Coût de la sauvegarde sur le temps d'image
+
+Série du 23 décembre 2026, de 05 h 28 à 05 h 31 (Debug, même machine) : 13 fenêtres de 5 s,
+pendant lesquelles 7 sauvegardes ont été écrites (étapes 3353 à 4987). Moyennes des fenêtres :
+16 617 à 16 710 us (60 images par seconde). Pire cas : 17 870 à 20 541 us. Les fenêtres
+n'ont pas été rattachées une à une aux sauvegardes ; aucun ralentissement durable n'est visible.

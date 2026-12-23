@@ -1,4 +1,5 @@
 #include "Jeu.h"
+#include "Stockage.h"
 #include "Theme.h"
 #include "NKLogger/NkLog.h"
 #include "NKCanvas/App/NkCanvasTexte.h"
@@ -149,6 +150,35 @@ namespace foot {
         if (!mSonCoupe) Jouer(kSonInterface, 0.6f);   // petit clic quand le son revient
     }
 
+    // --- La sauvegarde : reprise au démarrage, enregistrement à la fin de chaque tour ---
+    void Jeu::ReprendrePartie() {
+        Monde reprise;
+        if (!LirePartie(reprise)) {
+            logger.Info("[sauvegarde] aucune partie a reprendre");
+            return;
+        }
+        if (reprise.Terminee()) {
+            EffacerPartie();   // une partie finie ne se reprend pas : on repart d'une partie neuve
+            return;
+        }
+        mMonde = reprise;
+        mEnMouvement = !mMonde.TousArretes();
+        mAccu = 0.0f;
+        logger.Info("[sauvegarde] partie reprise : etape {0}, score {1} - {2}", mMonde.etape, mMonde.score[0], mMonde.score[1]);
+    }
+
+    void Jeu::SauvegarderPartie() {
+        if (mMonde.Terminee()) {
+            EffacerPartie();   // partie finie : rien à reprendre
+            return;
+        }
+        if (EcrirePartie(mMonde)) {
+            logger.Info("[sauvegarde] partie enregistree : etape {0}", mMonde.etape);
+        } else {
+            logger.Error("[sauvegarde] echec de l'ecriture");
+        }
+    }
+
     // --- Au démarrage : on charge la planche du halo et on l'envoie à l'écran ---
     bool Jeu::OnGuiInit() {
         NkImage planche;
@@ -162,6 +192,7 @@ namespace foot {
             logger.Error("[halo] ressources/halo.png n'a pas pu etre chargee : jeu sans animation");
         }
         ChargerSons();
+        ReprendrePartie();
         return true;
     }
 
@@ -212,6 +243,7 @@ namespace foot {
             if (mMonde.TousArretes()) {
                 mEnMouvement = false;
                 mMonde.FinDuTour();   // compte le tour, passe le trait (ou rengagement après un but)
+                SauvegarderPartie();
                 mAccu = 0.0f;
                 break;
             }

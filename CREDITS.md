@@ -119,3 +119,8 @@ et Release ont été réalisées sur la machine de Yann.
 - regles/Sauvegarde.h et tests/test_sauvegarde.cpp (semaine 4) : écrits avec l'aide de Claude
   (Anthropic) à partir de FORMAT.md et de la décision 7, puis lancés et vérifiés par Albert
   (tests en Debug et Release). Le codage des octets vient de reseau/Message.h, écrit par Yann.
+
+- ecran/Stockage.h, ecran/Stockage.cpp et les ajouts de sauvegarde dans ecran/Jeu.h et
+  ecran/Jeu.cpp (semaine 4) : écrits avec l'aide de Claude (Anthropic), puis lancés et vérifiés
+  par Albert (essai de fermeture brutale). La précision de DECISIONS.md et FORMAT.md : rédigée
+  avec l'aide de Claude à partir de ce qu'Albert a vérifié.

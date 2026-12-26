@@ -169,13 +169,16 @@ namespace foot {
 
     void Jeu::SauvegarderPartie() {
         if (mMonde.Terminee()) {
-            EffacerPartie();   // partie finie : rien à reprendre
+            mEcriture.Attendre();   // ne pas effacer les fichiers pendant qu'une écriture est en cours
+            EffacerPartie();        // partie finie : rien à reprendre
             return;
         }
-        if (EcrirePartie(mMonde)) {
-            logger.Info("[sauvegarde] partie enregistree : etape {0}", mMonde.etape);
+        // L'écriture se fait dans un fil : son résultat est lu ici, au tour suivant, dans le fil du jeu.
+        if (mEcriture.ResultatPrecedent() < 0) logger.Error("[sauvegarde] l'ecriture precedente a echoue");
+        if (mEcriture.Lancer(mMonde)) {
+            logger.Info("[sauvegarde] ecriture lancee dans un fil : etape {0}", mMonde.etape);
         } else {
-            logger.Error("[sauvegarde] echec de l'ecriture");
+            logger.Info("[sauvegarde] ecriture precedente pas finie : etape {0} sautee", mMonde.etape);
         }
     }
 

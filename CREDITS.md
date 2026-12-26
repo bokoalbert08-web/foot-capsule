@@ -124,3 +124,8 @@ et Release ont été réalisées sur la machine de Yann.
   ecran/Jeu.cpp (semaine 4) : écrits avec l'aide de Claude (Anthropic), puis lancés et vérifiés
   par Albert (essai de fermeture brutale). La précision de DECISIONS.md et FORMAT.md : rédigée
   avec l'aide de Claude à partir de ce qu'Albert a vérifié.
+
+- ecran/Stockage.h, ecran/Stockage.cpp (écriture dans un fil de travail) et les modifications
+  de ecran/Jeu.h et ecran/Jeu.cpp (semaine 4) : écrits avec l'aide de Claude (Anthropic),
+  testés avec un disque simulé lent et un détecteur de conflits entre fils, puis lancés et
+  vérifiés par Albert dans le jeu. La précision de DECISIONS.md : rédigée avec l'aide de Claude.

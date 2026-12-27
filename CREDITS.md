@@ -133,3 +133,6 @@ et Release ont été réalisées sur la machine de Yann.
 - MESURES.md (section sur l'écriture de la sauvegarde dans un fil, semaine 4) : rédigée avec
   l'aide de Claude (Anthropic) ; les chiffres viennent du journal logs/app_*.log relevé par
   Albert sur sa machine.
+- MESURES.md (sections de la semaine 4 : copies de la logique, fermeture brutale et reprise,
+  coût de la sauvegarde) : rédigées avec l'aide de Claude (Anthropic) ; les chiffres viennent
+  des journaux logs/app_*.log relevés par Albert sur sa machine.

@@ -129,3 +129,7 @@ et Release ont été réalisées sur la machine de Yann.
   de ecran/Jeu.h et ecran/Jeu.cpp (semaine 4) : écrits avec l'aide de Claude (Anthropic),
   testés avec un disque simulé lent et un détecteur de conflits entre fils, puis lancés et
   vérifiés par Albert dans le jeu. La précision de DECISIONS.md : rédigée avec l'aide de Claude.
+
+- MESURES.md (section sur l'écriture de la sauvegarde dans un fil, semaine 4) : rédigée avec
+  l'aide de Claude (Anthropic) ; les chiffres viennent du journal logs/app_*.log relevé par
+  Albert sur sa machine.

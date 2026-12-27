@@ -6,6 +6,7 @@
 #include "NKCanvas/App/NkCanvasGuiApp.h"
 #include "NKEvent/NkPointerEvent.h"
 #include "NKAudio/NkAudio.h"
+#include "Stockage.h"
 #include "Monde.h"
 
 namespace foot {
@@ -80,6 +81,9 @@ namespace foot {
         float32 mBtnY = 0.0f;
         float32 mBtnL = 0.0f;
         float32 mBtnH = 0.0f;
+
+        // L'écriture de la sauvegarde se fait dans un fil de travail (NKThreading).
+        EcritureAsynchrone mEcriture;
     };
 
 }

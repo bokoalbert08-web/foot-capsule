@@ -241,6 +241,32 @@ machines, pas encore avec un autre type de processeur. Un but remet tout à la p
 départ : la fin de la partie ne dépend donc plus de ce qui s'est passé avant le but, ce
 qui explique que le test de sensibilité change le dernier tir et non le premier.
 
+## Écriture de la sauvegarde dans un fil de travail (semaine 4)
+
+Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11. Configuration : Debug, lancé avec
+jenga11 run Jeu. Date : 26 décembre 2026, de 12 h 26 à 12 h 27 (journal logs/app_*.log).
+Méthode : une partie jouée, avec le temps d'image relevé par fenêtres de 5 s (60 premières
+images ignorées) et les lignes « [sauvegarde] » du même journal.
+
+| Relevé | Valeur |
+|---|---|
+| Écritures lancées dans un fil | 6 (étapes 281, 547, 598, 865, 913, 1182) |
+| Écritures échouées ou sautées | 0 et 0 |
+| Fenêtres de 5 s | 9 |
+| Moyenne (des 5 s) | 16 729 à 16 864 us (16 786 us en moyenne) |
+| Pire cas, toutes fenêtres | 17 899 à 18 277 us |
+| Pire cas, 5 fenêtres contenant un lancement d'écriture | 17 936 à 18 241 us |
+| Fichiers après la partie | partie.sav et partie.bak, 440 octets, modifiés à 12 h 27 |
+
+Lecture : avec l'écriture dans un fil, le jeu reste à 60 images par seconde et aucune fenêtre
+n'a de pic lié à une sauvegarde. À titre indicatif, la série du 23 décembre, où l'écriture se
+faisait dans le fil du jeu, avait des pires cas allant jusqu'à 20 541 us ; les deux séries n'ont
+pas le même scénario, donc on ne conclut pas à un gain, seulement à l'absence de pic.
+
+Limites : mesure en Debug, sur un disque rapide, sans phases chronométrées. Le cas où une
+écriture est encore en cours quand la suivante est demandée (la nouvelle est sautée) n'a pas
+eu lieu pendant cet essai : il a été vérifié seulement par une simulation de disque lent, qui
+n'est pas dans le dépôt.
 ## Fermeture brutale et reprise de la partie (semaine 4)
 
 Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11. Configuration : Debug, lancé avec

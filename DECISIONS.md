@@ -205,3 +205,13 @@ partie.bak, puis partie.tmp devient partie.sav), et la lecture essaie les trois 
 dans l'ordre. Un arrêt à n'importe quelle étape laisse toujours au moins une partie
 complète : c'est vérifié par une simulation d'arrêt à chaque étape. Flush vide les tampons
 du programme, ce qui protège d'un arrêt du jeu, mais pas forcément d'une coupure de courant.
+
+**Précision de la décision 7 : l'écriture dans un fil de travail.** L'écriture sur le disque se
+fait dans un fil de NKThreading, pour qu'un disque lent ne bloque jamais l'image. Le fil du jeu
+code la partie en octets (instantané) et ne confie au fil de travail qu'une copie de ces octets :
+le fil de travail n'a donc jamais accès à la partie en cours. Il n'y a qu'une écriture à la
+fois : si la précédente n'est pas finie, la nouvelle est sautée et la prochaine fin de tour
+réessaiera, plutôt que de faire attendre le jeu. Le résultat de l'écriture (réussi ou échoué)
+est lu au tour suivant par le fil du jeu, qui est le seul à écrire dans le journal. À la
+fermeture du jeu, on attend la fin de l'écriture en cours. Le chargement au démarrage reste
+dans le fil du jeu : il lit 440 octets avant le premier affichage.

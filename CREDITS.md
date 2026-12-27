@@ -125,6 +125,14 @@ et Release ont été réalisées sur la machine de Yann.
   par Albert (essai de fermeture brutale). La précision de DECISIONS.md et FORMAT.md : rédigée
   avec l'aide de Claude à partir de ce qu'Albert a vérifié.
 
+- ecran/Stockage.h, ecran/Stockage.cpp (écriture dans un fil de travail) et les modifications
+  de ecran/Jeu.h et ecran/Jeu.cpp (semaine 4) : écrits avec l'aide de Claude (Anthropic),
+  testés avec un disque simulé lent et un détecteur de conflits entre fils, puis lancés et
+  vérifiés par Albert dans le jeu. La précision de DECISIONS.md : rédigée avec l'aide de Claude.
+
+- MESURES.md (section sur l'écriture de la sauvegarde dans un fil, semaine 4) : rédigée avec
+  l'aide de Claude (Anthropic) ; les chiffres viennent du journal logs/app_*.log relevé par
+  Albert sur sa machine.
 - MESURES.md (sections de la semaine 4 : copies de la logique, fermeture brutale et reprise,
   coût de la sauvegarde) : rédigées avec l'aide de Claude (Anthropic) ; les chiffres viennent
   des journaux logs/app_*.log relevés par Albert sur sa machine.

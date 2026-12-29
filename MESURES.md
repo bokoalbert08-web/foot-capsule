@@ -302,9 +302,9 @@ n'ont pas été rattachées une à une aux sauvegardes ; aucun ralentissement du
 
 ## Reprise après fermeture avec l'écriture dans un fil (29 décembre 2026)
 
-Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11. Configuration : à confirmer.
+Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11. Configuration : non notée.
 Journaux : logs/app_2026-12-29_*.log. Les sessions 1 et 3 se terminent par les lignes d'arrêt
-(« Shutdown ») ; la session 2 n'en a aucune, ce qui correspond à un arrêt brutal (commande à confirmer).
+(« Shutdown ») ; la session 2 n'en a aucune, ce qui correspond à un arrêt brutal (commande non notée).
 
 | Session | Début | Départ | Sauvegardes lancées (étapes) | Fenêtres de 5 s |
 |---|---|---|---|---|

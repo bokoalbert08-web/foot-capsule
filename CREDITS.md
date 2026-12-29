@@ -138,3 +138,8 @@ et Release ont été réalisées sur la machine de Yann.
   des journaux logs/app_*.log relevés par Albert sur sa machine.
 
 - 29/12/2026, Claude (Anthropic) : mi-temps et changement de camps (regles/Monde.h, tests/test_mitemps.cpp, tests/main.cpp), annonces, bouton « Nouvelle partie » et apparence (ecran/Annonces.cpp, Jeu.cpp, Jeu.h, Theme.h), sons ressources/sifflet.wav et ressources/fanfare.wav produits par un script. À relire et essayer par Albert.
+
+- journal/25p899.md (semaine 4) : préparé avec l'aide de Claude (Anthropic), puis relu par Albert.
+  Cette déclaration manquait dans le commit b753413.
+- 29/12/2026, Claude (Anthropic) : correction de l'état de la semaine 4 (ligne sur Yann dans
+  journal/25p899.md, section de MESURES.md sur la reprise, chiffres tirés des journaux d'Albert).

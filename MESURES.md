@@ -299,3 +299,23 @@ Série du 23 décembre 2026, de 05 h 28 à 05 h 31 (Debug, même machine) : 13 f
 pendant lesquelles 7 sauvegardes ont été écrites (étapes 3353 à 4987). Moyennes des fenêtres :
 16 617 à 16 710 us (60 images par seconde). Pire cas : 17 870 à 20 541 us. Les fenêtres
 n'ont pas été rattachées une à une aux sauvegardes ; aucun ralentissement durable n'est visible.
+
+## Reprise après fermeture avec l'écriture dans un fil (29 décembre 2026)
+
+Machine : Intel Core i3-1115G4, 7,7 Go, Windows, DirectX 11. Configuration : à confirmer.
+Journaux : logs/app_2026-12-29_*.log. Les sessions 1 et 3 se terminent par les lignes d'arrêt
+(« Shutdown ») ; la session 2 n'en a aucune, ce qui correspond à un arrêt brutal (commande à confirmer).
+
+| Session | Début | Départ | Sauvegardes lancées (étapes) | Fenêtres de 5 s |
+|---|---|---|---|---|
+| 1 | 08 h 48 min 12 s | partie neuve | 262, 513, 779 | 9 |
+| 2 | 08 h 50 min 16 s | reprise à l'étape 779, score 0 - 0 | 825 | 3 |
+| 3 | 08 h 51 min 04 s | reprise à l'étape 825, score 0 - 1 | 1088 à 4539 (16 écritures) | 23 |
+
+Lecture : à chaque relancement, la partie reprend à l'étape de la dernière écriture lancée, y compris
+après la session 2 (étape 825) : les fichiers ont été relus sans erreur.
+
+Pics de temps d'image, 3 fenêtres sur 35 : 46 848 us, 35 837 us et 26 099 us. Seule la première
+contient le lancement d'une sauvegarde (étape 779). La cause des pics n'est pas établie.
+
+Limites : la reprise est prouvée par les journaux, pas par un relevé de l'écran.

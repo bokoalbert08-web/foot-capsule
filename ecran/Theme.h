@@ -18,6 +18,9 @@ namespace foot {
     const nkgui_couleur kEquipe1(225, 85, 75);
     const nkgui_couleur kBallon(250, 250, 250);
     const nkgui_couleur kContour(20, 20, 24);
+    const nkgui_couleur kPelouseClaire(44, 124, 76);
+    const nkgui_couleur kOmbre(0, 0, 0, 80);
+    const nkgui_couleur kReflet(255, 255, 255, 90);
 
     // Rayons en unités du monde (le terrain fait 800 x 500).
     constexpr nkentseu::float32 kRayonCapsule = 22.0f;

@@ -136,3 +136,5 @@ et Release ont été réalisées sur la machine de Yann.
 - MESURES.md (sections de la semaine 4 : copies de la logique, fermeture brutale et reprise,
   coût de la sauvegarde) : rédigées avec l'aide de Claude (Anthropic) ; les chiffres viennent
   des journaux logs/app_*.log relevés par Albert sur sa machine.
+
+- 29/12/2026, Claude (Anthropic) : mi-temps et changement de camps (regles/Monde.h, tests/test_mitemps.cpp, tests/main.cpp), annonces, bouton « Nouvelle partie » et apparence (ecran/Annonces.cpp, Jeu.cpp, Jeu.h, Theme.h), sons ressources/sifflet.wav et ressources/fanfare.wav produits par un script. À relire et essayer par Albert.

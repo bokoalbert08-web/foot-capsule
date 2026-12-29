@@ -10,6 +10,7 @@ int TestEvenements();
 int TestReseau();
 int TestCopies();
 int TestSauvegarde();
+int TestMiTemps();
 
 int main() {
     int echecs = 0;
@@ -22,5 +23,6 @@ int main() {
     echecs += TestReseau();
     echecs += TestCopies();
     echecs += TestSauvegarde();
+    echecs += TestMiTemps();
     return echecs;
 }

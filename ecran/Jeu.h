@@ -11,6 +11,9 @@
 
 namespace foot {
 
+    // Les grandes annonces affichées au milieu de l'écran.
+    enum class Annonce : int32 { Aucune = 0, Debut, But, MiTemps, Fin };
+
     class Jeu : public nkentseu::renderer::NkCanvasGuiApp {
     public:
         Jeu();
@@ -39,7 +42,20 @@ namespace foot {
         void ReprendrePartie();
         void SauvegarderPartie();
 
+        // Nouvelle partie et annonces.
+        void NouvellePartie();
+        void Annoncer(Annonce a);
+        void AvancerAnnonce(float32 deltaTime);
+        void DessinerAnnonce(nkentseu::nkgui::NkGuiDrawList &dl, float32 W, float32 H);
+
         Monde mMonde;
+
+        Annonce mAnnonce = Annonce::Aucune;
+        Annonce mSuivante = Annonce::Aucune;   // ex. : « BUT ! » puis « Mi-temps »
+        float32 mTempsAnnonce = 0.0f;
+        float32 mConfirme = 0.0f;              // secondes restantes pour confirmer « Nouvelle partie »
+        float32 mNeufX = 0.0f;                 // bord gauche du bouton « Nouvelle partie »
+        float32 mNeufL = 0.0f;
 
         // Mise à l'échelle du terrain, recalculée à chaque dessin (monde -> pixels).
         float32 mEch = 0.0f;
@@ -67,8 +83,8 @@ namespace foot {
         float32 mMesPire = 0.0f;
         float32 mMesFenetre = 0.0f;
 
-        // Les sons de Yann (5 bruitages) et la musique ; le moteur audio vient du kit.
-        audio::AudioSample mSons[5];
+        // Les sons de Yann (5 bruitages), plus le sifflet et la fanfare et la musique ; le moteur audio vient du kit.
+        audio::AudioSample mSons[7];
         audio::AudioSample mMusique;
         audio::AudioHandle mMusiqueHandle;
         bool mAudioPret = false;

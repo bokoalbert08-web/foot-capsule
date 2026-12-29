@@ -300,6 +300,26 @@ namespace foot {
             if (toursJoues[0] >= toursParEquipe && toursJoues[1] >= toursParEquipe) Conclure();
         }
 
+        // Mi-temps : en seconde période, le premier but est défendu par l'équipe 1.
+        // Cela se lit dans l'état déjà sauvegardé : le format du fichier ne change pas.
+        bool SecondeMiTemps() const { return nbButs > 0 && buts[0].equipe == 1; }
+
+        // Vrai quand chaque équipe a joué la moitié de ses tours et que les camps n'ont pas changé.
+        bool MiTempsAFaire() const {
+            const int32 moitie = toursParEquipe / 2;
+            return !Terminee() && !SecondeMiTemps() && toursJoues[0] >= moitie && toursJoues[1] >= moitie;
+        }
+
+        // Change les camps : les buts et les positions de départ sont échangés,
+        // et l'équipe 1 donne le coup d'envoi de la seconde période.
+        void ChangerDeCamp() {
+            for (int32 i = 0; i < nbButs; ++i) buts[i].equipe = 1 - buts[i].equipe;
+            for (int32 i = 0; i < nbCapsules; ++i) capsules[i].depart.x = largeur - capsules[i].depart.x;
+            RemettreEnPlace();
+            encaisseur = -1;
+            trait = 1;
+        }
+
         // Empreinte FNV-1a 64 bits de tout l'état, octet par octet
         // (elle ne dépend donc pas de l'ordre des octets du processeur).
         static uint64 Mixer(uint64 h, int32 valeur) {

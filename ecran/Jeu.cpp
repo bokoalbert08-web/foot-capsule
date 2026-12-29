@@ -32,15 +32,31 @@ namespace foot {
         constexpr float32 kHaloCadence = 12.0f;   // images de l'animation par seconde
 
         // Les sons (fichiers de ressources/). Les numéros suivent l'ordre du tableau.
-        enum NumeroSon { kSonBut = 0, kSonChocCapsules = 1, kSonChocBallon = 2, kSonChocBord = 3, kSonInterface = 4, kNbSons = 5 };
+        enum NumeroSon { kSonBut = 0, kSonChocCapsules = 1, kSonChocBallon = 2, kSonChocBord = 3, kSonInterface = 4, kSonSifflet = 5, kSonFin = 6, kNbSons = 7 };
         constexpr const char *kFichiersSons[kNbSons] = {
             "ressources/but.wav", "ressources/choc_capsules.wav", "ressources/choc_ballon.wav",
-            "ressources/choc_bord.wav", "ressources/interface.wav"};
+            "ressources/choc_bord.wav", "ressources/interface.wav",
+            "ressources/sifflet.wav", "ressources/fanfare.wav"};
         constexpr const char *kFichierMusique = "ressources/musique.wav";
         constexpr int32 kSeuilSon = 40;             // en dessous de 40 unités/s, un impact ne fait pas de bruit
         constexpr float32 kIntensiteMax = 600.0f;   // à 600 unités/s et plus, volume maximal
         constexpr float32 kVolumeMusique = 0.4f;
-        static_assert(kNbSons == 5, "Jeu.h attend 5 bruitages");
+        constexpr int32 kToursParEquipe = 20;       // 40 tours en tout, 20 par mi-temps
+
+        // Une partie neuve : 5 capsules par équipe, un ballon au centre, deux buts.
+        Monde MondeNeuf() {
+            Monde m;
+            const int32 xs[5] = {120, 250, 250, 350, 350};
+            const int32 ys[5] = {250, 130, 370, 200, 300};
+            for (int32 i = 0; i < 5; ++i) m.AjouterCapsule(1 + i, 0, xs[i], ys[i]);
+            for (int32 i = 0; i < 5; ++i) m.AjouterCapsule(6 + i, 1, 800 - xs[i], ys[i]);
+            m.PlacerBallon(11, 400, 250);
+            m.AjouterBut(12, 0, 0, 250);
+            m.AjouterBut(13, 1, 800, 250);
+            m.toursParEquipe = kToursParEquipe;
+            return m;
+        }
+        static_assert(kNbSons == 7, "Jeu.h attend 7 bruitages");
     }
 
     Jeu::Jeu() {
@@ -49,18 +65,7 @@ namespace foot {
         Config().height = 640;
         Config().clearColor = renderer::NkColor2D{kFond.r, kFond.g, kFond.b, 255};
 
-        // Position de départ : 5 capsules par équipe, un ballon au centre.
-        const int32 xs[5] = {120, 250, 250, 350, 350};
-        const int32 ys[5] = {250, 130, 370, 200, 300};
-        for (int32 i = 0; i < 5; ++i) {
-            mMonde.AjouterCapsule(1 + i, 0, xs[i], ys[i]);
-        }
-        for (int32 i = 0; i < 5; ++i) {
-            mMonde.AjouterCapsule(6 + i, 1, 800 - xs[i], ys[i]);
-        }
-        mMonde.PlacerBallon(11, 400, 250);
-        mMonde.AjouterBut(12, 0, 0, 250);
-        mMonde.AjouterBut(13, 1, 800, 250);
+        mMonde = MondeNeuf();
     }
 
     Jeu::~Jeu() {
@@ -127,6 +132,7 @@ namespace foot {
             const Evenement &ev = mMonde.evenements[i];
             if (ev.type == TypeEvenement::But) {
                 Jouer(kSonBut, 1.0f);
+                Annoncer(Annonce::But);
                 continue;
             }
             if (ev.intensite < kSeuilSon) continue;   // un impact très faible ne fait pas de bruit
@@ -182,6 +188,20 @@ namespace foot {
         }
     }
 
+    void Jeu::NouvellePartie() {
+        mEcriture.Attendre();   // ne pas effacer les fichiers pendant une écriture
+        EffacerPartie();
+        mMonde = MondeNeuf();
+        mEnMouvement = false;
+        mAccu = 0.0f;
+        mVise = false;
+        mSel = -1;
+        mConfirme = 0.0f;
+        mAnnonce = Annonce::Aucune;
+        mSuivante = Annonce::Aucune;
+        Annoncer(Annonce::Debut);
+    }
+
     // --- Au démarrage : on charge la planche du halo et on l'envoie à l'écran ---
     bool Jeu::OnGuiInit() {
         NkImage planche;
@@ -196,6 +216,7 @@ namespace foot {
         }
         ChargerSons();
         ReprendrePartie();
+        if (mMonde.etape == 0) Annoncer(Annonce::Debut);   // pas d'annonce sur une partie reprise
         return true;
     }
 
@@ -232,6 +253,7 @@ namespace foot {
         const float32 dureeBoucle = static_cast<float32>(kHaloImages) / kHaloCadence;
         while (mTempsAnim >= dureeBoucle) mTempsAnim -= dureeBoucle;
 
+        AvancerAnnonce(deltaTime);
         if (!mEnMouvement) {
             mAccu = 0.0f;
             return;
@@ -246,6 +268,12 @@ namespace foot {
             if (mMonde.TousArretes()) {
                 mEnMouvement = false;
                 mMonde.FinDuTour();   // compte le tour, passe le trait (ou rengagement après un but)
+                if (mMonde.Terminee()) {
+                    Annoncer(Annonce::Fin);
+                } else if (mMonde.MiTempsAFaire()) {
+                    mMonde.ChangerDeCamp();
+                    Annoncer(Annonce::MiTemps);
+                }
                 SauvegarderPartie();
                 mAccu = 0.0f;
                 break;
@@ -282,6 +310,16 @@ namespace foot {
             BasculerSon();
             return true;
         }
+
+        // « Nouvelle partie » : deux clics, pour ne pas effacer un match par erreur.
+        if (p.phase == NkPointerPhase::NK_POINTER_DOWN && mNeufL > 0.0f &&
+            p.x >= mNeufX && p.x <= mNeufX + mNeufL && p.y >= mBtnY && p.y <= mBtnY + mBtnH) {
+            if (mConfirme > 0.0f) NouvellePartie();
+            else mConfirme = 3.0f;
+            return true;
+        }
+
+        if (mAnnonce != Annonce::Aucune) return false;   // on ne joue pas pendant une annonce
 
         if (mEch <= 0.0f || mEnMouvement || mMonde.Terminee()) return false;   // rien à viser avant le premier dessin ni pendant le mouvement
 
@@ -360,6 +398,9 @@ namespace foot {
         // Terrain, ligne médiane, rond central, contour.
         const nkgui::NkRect terrain{ox, oy, lm * e, hm * e};
         dl.AddRectFilled(terrain, kTerrain);
+        for (int32 i = 1; i < 10; i += 2) {   // bandes de pelouse tondue
+            dl.AddRectFilled(nkgui::NkRect{ox + lm * e * 0.1f * static_cast<float32>(i), oy, lm * e * 0.1f, hm * e}, kPelouseClaire);
+        }
         dl.AddRectFilled(nkgui::NkRect{ox + lm * e * 0.5f - 1.5f, oy, 3.0f, hm * e}, kLigne);
         dl.AddCircle(nkgui::NkVec2(ox + lm * e * 0.5f, oy + hm * e * 0.5f), 60.0f * e, kLigne, 3.0f);
         dl.AddRect(terrain, kLigne, 3.0f);
@@ -389,8 +430,9 @@ namespace foot {
         // Les deux buts, sur les bords gauche et droit.
         const float32 hb = 2.0f * VersDecimal(Monde::DemiOuvertureBut()) * e;   // même ouverture que la logique
         const float32 yb = oy + (hm * e - hb) * 0.5f;
-        dl.AddRectFilled(nkgui::NkRect{ox - 14.0f, yb, 14.0f, hb}, kBut);
-        dl.AddRectFilled(nkgui::NkRect{ox + lm * e, yb, 14.0f, hb}, kBut);
+        dl.AddRectFilled(nkgui::NkRect{ox - 14.0f, yb, 14.0f, hb},
+                         mMonde.buts[0].equipe == 0 ? kEquipe0 : kEquipe1);   // couleur du défenseur
+        dl.AddRectFilled(nkgui::NkRect{ox + lm * e, yb, 14.0f, hb}, mMonde.buts[1].equipe == 0 ? kEquipe0 : kEquipe1);
 
         // Le bandeau du tour : il prend la couleur de l'équipe qui joue.
         dl.AddRectFilled(nkgui::NkRect{ox, oy - 22.0f, lm * e, 10.0f}, mMonde.trait == 0 ? kEquipe0 : kEquipe1);
@@ -406,11 +448,11 @@ namespace foot {
                           mMonde.trait == 0 ? kEquipe0 : kEquipe1);
 
         // Les tours joués, à droite ; puis le résultat quand la partie est finie.
-        const NkString tours = NkPrintf("Tours %d - %d sur %d", mMonde.toursJoues[0], mMonde.toursJoues[1], mMonde.toursParEquipe);
+        const NkString tours = NkPrintf("%s  |  Tours %d - %d sur %d", mMonde.SecondeMiTemps() ? "2e mi-temps" : "1re mi-temps", mMonde.toursJoues[0], mMonde.toursJoues[1], mMonde.toursParEquipe);
         const float32 largeurTours = renderer::NkTexteLargeur(police, tours.CStr());
         renderer::NkTexte(dl, police, ox + lm * e - largeurTours, yTexte, tours.CStr(), kLigne);
 
-        if (mMonde.Terminee()) {
+        if (mMonde.Terminee() && mAnnonce == Annonce::Aucune) {
             const char *message = "Match nul";
             if (mMonde.resultat == Resultat::Victoire0) message = "Victoire de l'équipe bleue !";
             if (mMonde.resultat == Resultat::Victoire1) message = "Victoire de l'équipe rouge !";
@@ -432,7 +474,7 @@ namespace foot {
                           !mAudioPret ? "Son : absent" : (mSonCoupe ? "Son : coupé" : "Son : oui"), kLigne);
 
         // Le halo pulse autour des capsules de l'équipe qui joue, tant que rien ne bouge.
-        if (mHaloPret && !mEnMouvement) {
+        if (mHaloPret && !mEnMouvement && mAnnonce == Annonce::Aucune) {
             int32 image = static_cast<int32>(mTempsAnim * kHaloCadence);
             if (image < 0) image = 0;
             if (image >= kHaloImages) image = kHaloImages - 1;
@@ -454,13 +496,17 @@ namespace foot {
             const Capsule &c = mMonde.capsules[i];
             const nkgui::NkVec2 centre(ox + VersDecimal(c.pos.x) * e, oy + VersDecimal(c.pos.y) * e);
             const float32 r = kRayonCapsule * e;
+            dl.AddCircleFilled(nkgui::NkVec2(centre.x + 3.0f * e, centre.y + 4.0f * e), r, kOmbre);
             dl.AddCircleFilled(centre, r, c.equipe == 0 ? kEquipe0 : kEquipe1);
             dl.AddCircle(centre, r, kContour, 2.0f);
+            dl.AddCircle(centre, r * 0.65f, kReflet, 2.0f);
         }
 
         // Le ballon.
         const nkgui::NkVec2 cb(ox + VersDecimal(mMonde.ballon.pos.x) * e, oy + VersDecimal(mMonde.ballon.pos.y) * e);
+        dl.AddCircleFilled(nkgui::NkVec2(cb.x + 2.0f * e, cb.y + 3.0f * e), kRayonBallon * e, kOmbre);
         dl.AddCircleFilled(cb, kRayonBallon * e, kBallon);
+        dl.AddCircleFilled(cb, kRayonBallon * e * 0.35f, kContour);
         dl.AddCircle(cb, kRayonBallon * e, kContour, 2.0f);
 
         // La visée : anneau sur la capsule choisie, trait vers le pointeur, flèche du tir.
@@ -478,6 +524,16 @@ namespace foot {
                 dl.AddLine(centre, nkgui::NkVec2(centre.x + fx * e, centre.y + fy * e), kFleche, 4.0f);
             }
         }
+
+        // Le bouton « Nouvelle partie », à gauche du bouton « Son ».
+        mNeufL = 190.0f;
+        mNeufX = mBtnX - mNeufL - 10.0f;
+        dl.AddRectFilled(nkgui::NkRect{mNeufX, mBtnY, mNeufL, mBtnH}, mConfirme > 0.0f ? kEquipe1 : kTerrain);
+        dl.AddRect(nkgui::NkRect{mNeufX, mBtnY, mNeufL, mBtnH}, kLigne, 2.0f);
+        renderer::NkTexte(dl, police, mNeufX + 10.0f, mBtnY + 1.0f,
+                          mConfirme > 0.0f ? "Confirmer ?" : "Nouvelle partie", kLigne);
+
+        DessinerAnnonce(dl, W, H);   // toujours en dernier : par-dessus le jeu
     }
 
 }

@@ -72,3 +72,19 @@ Une partie terminée n'est pas reprise : les fichiers sont supprimés.
 
 Le moteur (NkFile::Move) ne dit pas si un renommage écrase un fichier existant : le
 protocole n'en dépend pas, puisqu'on supprime ou déplace toujours la destination avant.
+
+## Type 2 : réglages (16 octets)
+
+Décrit dans `regles/Reglages.h`. Aucun flottant : le volume est un pourcentage entier
+entre 0 et 100, et l'état du son coupé est codé sur 4 octets (`0` ou `1`).
+
+| Décalage | Taille | Contenu |
+|---|---|---|
+| 0 | 4 | en-tête commun : `F` `S`, version `1`, type `2` |
+| 4 | 4 | volume (`int32`, de `0` à `100`) |
+| 8 | 4 | son coupé (`int32`, `0` = actif, `1` = coupé) |
+| 12 | 4 | somme de contrôle FNV-1a 32 bits des octets `0` à `11` |
+
+Le fichier est refusé (les réglages par défaut sont gardés) si la taille n'est pas 16,
+l'en-tête (`FS`, version `1`, type `2`) ne correspond pas, la somme de contrôle échoue,
+le volume sort de `[0, 100]` ou `sonCoupe` ne vaut ni `0` ni `1`.

@@ -143,3 +143,8 @@ et Release ont été réalisées sur la machine de Yann.
   Cette déclaration manquait dans le commit b753413.
 - 29/12/2026, Claude (Anthropic) : correction de l'état de la semaine 4 (ligne sur Yann dans
   journal/25p899.md, section de MESURES.md sur la reprise, chiffres tirés des journaux d'Albert).
+
+- 30/12/2026, Antigravity / Gemini (Yann, semaine 5) : mise à jour de `MESURES.md`
+  (confirmations des empreintes de référence sur `main` `944d065` et tableau des 12
+  exécutions relevées par Yann) et `journal/25P913.md` (semaines 3 à 5) rédigés avec
+  l'aide d'Antigravity (Gemini), puis relus et vérifiés par Yann.

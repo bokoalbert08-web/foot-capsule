@@ -152,7 +152,7 @@ tours joués, l'équipe qui vient d'encaisser et le résultat de la partie.
 | Machine | Chaîne de compilation | Résultat du test | Date |
 |---|---|---|---|
 | Albert : Intel Core i3-1115G4, Windows | clang-mingw, Debug puis Release (./tests/lancer_tests.sh) | OK (code de sortie 0) dans les deux | 19 décembre 2026 |
-| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ et clang++ | à confirmer sur main (ea3a288 ou plus récent) | - |
+| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ 11.4.0 et clang++ 14.0.0, Debug et Release | OK (code de sortie 0) dans les 4 configurations sur main (944d065) | 30 décembre 2026 |
 
 Limites : les deux processeurs sont de la famille x86-64 ; le test prouve donc
 l'accord entre ces machines, pas encore avec un autre type de processeur.
@@ -234,7 +234,7 @@ rapide de première vérification.
 | Machine | Chaîne de compilation | Résultat du test | Date |
 |---|---|---|---|
 | Albert : Intel Core i3-1115G4, Windows | clang-mingw, Debug puis Release (./tests/lancer_tests.sh) | OK (code de sortie 0) dans les deux | 21 décembre 2026 |
-| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ et clang++ | à confirmer sur main à jour | - |
+| Yann : Intel Core i7-1065G7, Ubuntu (WSL2) | g++ 11.4.0 et clang++ 14.0.0, Debug et Release | OK (code de sortie 0) dans les 4 configurations sur main (944d065) | 30 décembre 2026 |
 
 Limites : les deux processeurs sont de la famille x86-64 ; le test prouve l'accord entre ces
 machines, pas encore avec un autre type de processeur. Un but remet tout à la position de
@@ -319,3 +319,38 @@ Pics de temps d'image, 3 fenêtres sur 35 : 46 848 us, 35 837 us et 26 099 us. S
 contient le lancement d'une sauvegarde (étape 779). La cause des pics n'est pas établie.
 
 Limites : la reprise est prouvée par les journaux, pas par un relevé de l'écran.
+
+## Vérification des tests et nouvelles suites sur la machine de Yann (semaine 5)
+
+Machine : hôte Windows 11 64 bits, Intel Core i7-1065G7 (4 coeurs, 8 threads), 15,8 Go,
+WSL2 Ubuntu 22.04.5 LTS. Compilateurs : `g++ 11.4.0` et `clang++ 14.0.0`. En-têtes du kit
+Canvas du `2026-10-13 07:59`. Date : 30 décembre 2026.
+
+Méthode : compilation directe de `tests/*.cpp` avec `-std=c++17 -Wall -Wextra -Werror` en
+Debug (`-g -O0`) et en Release (`-O2 -DNDEBUG`), chronométrée par `/usr/bin/time -f`.
+
+| État mesuré | Suites | Compilateur et mode | Compilation | Exécution | Sortie |
+|---|---|---|---|---|---|
+| `main` (`944d065`) | 10 (`TestFixe` à `TestMiTemps`) | `g++ 11.4.0` Debug | 3,85 s | 2,06 s | 0 |
+| `main` (`944d065`) | 10 (`TestFixe` à `TestMiTemps`) | `g++ 11.4.0` Release | 9,61 s | 0,77 s | 0 |
+| `main` (`944d065`) | 10 (`TestFixe` à `TestMiTemps`) | `clang++ 14.0.0` Debug | 2,78 s | 2,44 s | 0 |
+| `main` (`944d065`) | 10 (`TestFixe` à `TestMiTemps`) | `clang++ 14.0.0` Release | 6,67 s | 0,79 s | 0 |
+| `yann/reglages` (`58a855a`) | 11 (+ `TestReglages`) | `g++ 11.4.0` Debug | 5,07 s | 2,17 s | 0 |
+| `yann/reglages` (`58a855a`) | 11 (+ `TestReglages`) | `g++ 11.4.0` Release | 10,47 s | 0,95 s | 0 |
+| `yann/reglages` (`58a855a`) | 11 (+ `TestReglages`) | `clang++ 14.0.0` Debug | 5,11 s | 2,46 s | 0 |
+| `yann/reglages` (`58a855a`) | 11 (+ `TestReglages`) | `clang++ 14.0.0` Release | 6,16 s | 0,69 s | 0 |
+| `yann/meilleurs-scores` (`91194a6`) | 11 (+ `TestMeilleursScores`) | `g++ 11.4.0` Debug | 5,16 s | 2,89 s | 0 |
+| `yann/meilleurs-scores` (`91194a6`) | 11 (+ `TestMeilleursScores`) | `g++ 11.4.0` Release | 12,26 s | 0,82 s | 0 |
+| `yann/meilleurs-scores` (`91194a6`) | 11 (+ `TestMeilleursScores`) | `clang++ 14.0.0` Debug | 3,73 s | 2,06 s | 0 |
+| `yann/meilleurs-scores` (`91194a6`) | 11 (+ `TestMeilleursScores`) | `clang++ 14.0.0` Release | 5,49 s | 0,68 s | 0 |
+
+Lecture : aucun avertissement ni échec dans les 12 exécutions. Les deux empreintes de
+référence (`15425231169446512593` dans `tests/test_monde.cpp` et `5766137111498823020`
+dans `tests/test_copies.cpp` et `tests/test_sauvegarde.cpp`) sont identiques sur le
+processeur de Yann (`Core i7-1065G7` sous Ubuntu WSL2) et sur celui d'Albert (`Core i3-1115G4`
+sous Windows). L'exécution dure ~2 à 3 s en Debug et ~0,7 à 0,95 s en Release, principalement
+à cause du scénario de 2 894 pas de `TestCopies` et `TestSauvegarde`.
+
+Limites : les deux machines sont x86-64 ; cette série porte uniquement sur les tests console
+de `regles/` et `reseau/`, sans nouvelle mesure de temps d'image de la fenêtre `Jeu` sous
+Windows.

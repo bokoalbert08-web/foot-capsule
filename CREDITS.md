@@ -143,3 +143,8 @@ et Release ont été réalisées sur la machine de Yann.
   Cette déclaration manquait dans le commit b753413.
 - 29/12/2026, Claude (Anthropic) : correction de l'état de la semaine 4 (ligne sur Yann dans
   journal/25p899.md, section de MESURES.md sur la reprise, chiffres tirés des journaux d'Albert).
+
+- 30/12/2026, Antigravity / Gemini (Yann, semaine 5) : `regles/MeilleursScores.h`,
+  `tests/test_meilleurs_scores.cpp`, ajout de `TestMeilleursScores` dans `tests/main.cpp`
+  et description du type 3 dans `FORMAT.md` écrits avec l'aide d'Antigravity (Gemini),
+  puis compilés et vérifiés par Yann en Debug et Release (`g++` et `clang++`).

@@ -72,3 +72,22 @@ Une partie terminée n'est pas reprise : les fichiers sont supprimés.
 
 Le moteur (NkFile::Move) ne dit pas si un renommage écrase un fichier existant : le
 protocole n'en dépend pas, puisqu'on supprime ou déplace toujours la destination avant.
+
+## Type 3 : meilleurs scores (92 octets)
+
+Décrit dans `regles/MeilleursScores.h`. Liste triée des 5 meilleurs résultats de parties
+terminées, classés par écart de buts décroissant, puis buts marqués décroissants, puis
+nombre de tours croissant.
+
+| Décalage | Taille | Contenu |
+|---|---|---|
+| 0 | 4 | en-tête commun : `F` `S`, version `1`, type `3` |
+| 4 | 4 | nombre d'entrées enregistrées (`int32`, de `0` à `5`) |
+| 8 | 80 | 5 entrées de 16 octets : `butsVainqueur`, `butsAdversaire`, `tours`, `resultat` (1 = victoire équipe 0, 2 = victoire équipe 1, 3 = nul) |
+| 88 | 4 | somme de contrôle FNV-1a 32 bits des octets `0` à `87` |
+
+Les emplacements non utilisés sont remplis de zéros. Le fichier est refusé (liste vide
+conservée) si la taille n'est pas 92, l'en-tête (`FS`, version `1`, type `3`) ne
+correspond pas, la somme de contrôle échoue, le nombre d'entrées sort de `[0, 5]`, une
+entrée est incohérente (valeurs négatives, résultat inconnu ou incohérent avec le score)
+ou la liste n'est pas triée.
